@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // Cápsula de vida. El jugador, encima de ella, pulsa abajo.
-// El cuadro muestra las frases de este objeto y, al terminar, sube la vida máxima.
+// El cuadro muestra las frases de este objeto y el salto las recorre. Al terminar, sube la vida máxima.
+// El flujo del cuadro está en Docs/dialogo.md.
 public class LifeCapsule : MonoBehaviour
 {
     [TextArea(1, 3)]
