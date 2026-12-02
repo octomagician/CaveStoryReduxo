@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "CaveStoryReduxo.slnx"
+    "dotnet.defaultSolution": "CaveStoryTutorial E10-unity6.slnx"
 }

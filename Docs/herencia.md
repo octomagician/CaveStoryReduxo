@@ -33,7 +33,7 @@ System.Object
         │       ├── BatBehaviour            Assets/Scripts/AI/BatBehaviour.cs
         │       │       movimiento propio del murciélago (sube y baja) y mira al jugador.
         │       ├── CritterBehaviour        Assets/Scripts/AI/CritterBehaviour.cs
-        │       │   │   quieto hasta ver al jugador cerca; entonces salta en el sitio y reproduce jumpSound.
+        │       │   │   quieto hasta ver al jugador cerca; entonces brinca hacia él (hopSpeed) y reproduce jumpSound.
         │       │   └── EggCritterBehaviour Assets/Scripts/AI/EggCritterBehaviour.cs
         │       │           misma lógica, con más vida, más vista y un salto más alto.
         │       └── WalkerBehaviour         Assets/Scripts/AI/WalkerBehaviour.cs
