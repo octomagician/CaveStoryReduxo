@@ -58,7 +58,13 @@ public class Player : Entity {
 	protected override void Awake() {
         base.Awake();
         instance = this;
+        SaveSlots.Watch(this);
 	}
+
+    void OnDestroy()
+    {
+        SaveSlots.RememberHealth(this);
+    }
 
     private void Start()
     {
@@ -73,6 +79,8 @@ public class Player : Entity {
 
     private void Update()
     {
+        SaveSlots.Unwatch(this);
+
 		if (DialogueBox.IsOpen)
 			return;
 

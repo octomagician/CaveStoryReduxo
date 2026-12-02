@@ -26,6 +26,15 @@ public class TreasureChest : MonoBehaviour
         animator = GetComponent<Animator>();
     }
 
+    void Start()
+    {
+        if (!SaveSlots.IsTaken(SaveSlots.WorldId(this)))
+            return;
+
+        used = true;
+        StayOpen();
+    }
+
     void Update()
     {
         if (used || overlaps == 0 || DialogueBox.IsOpen)
@@ -48,6 +57,7 @@ public class TreasureChest : MonoBehaviour
             return;
 
         used = true;
+        SaveSlots.MarkTaken(SaveSlots.WorldId(this));
     }
 
     void OnLine(int index)

@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Entity : MonoBehaviour {
 
@@ -33,9 +34,18 @@ public class Entity : MonoBehaviour {
         health = maxHealth;
     }
 
+    // Al continuar, la vida guardada reemplaza la del prefab.
+    public void Restore(int current, int maximum)
+    {
+        maxHealth = Mathf.Max(1, maximum);
+        health = Mathf.Clamp(current, 1, maxHealth);
+    }
+
     protected virtual void Die()
     {
         Debug.Log(name + " died!");
+        //descomentar una vez empecemos a moverle a la vida
+        //SceneManager.LoadScene(1);
     }
 
     private void CapHealth()

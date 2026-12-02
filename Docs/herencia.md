@@ -11,6 +11,8 @@ System.Object
 ├── enum Direction                          Assets/Scripts/Misc/General.cs
 ├── class General                           Assets/Scripts/Misc/General.cs
 │       utilidad estática: Direction2Vector. No es un componente.
+├── class SaveSlots                         Assets/Scripts/World/SaveSlots.cs
+│       tres archivos en PlayerPrefs. El título elige uno y el disquete lo sobreescribe. No es un componente.
 ├── interface IHittable                     Assets/Scripts/World/IHittable.cs
 │       void OnHit(Vector3 position, Projectile projectile)
 │
@@ -21,7 +23,7 @@ System.Object
     │
     └── MonoBehaviour
         ├── Entity                          Assets/Scripts/AI/Entity.cs
-        │   │   salud: maxHealth, health, Health, AddHealth, SubtractHealth, IncreaseMaxHealth, RefillHealth, Die
+        │   │   salud: maxHealth, health, Health, AddHealth, SubtractHealth, IncreaseMaxHealth, RefillHealth, Restore, Die
         │   ├── Player                      Assets/Scripts/Player/Player.cs
         │   │       también usa esa salud. Exige Controller2D en el mismo objeto.
         │   └── Enemy : IHittable           Assets/Scripts/AI/Enemy.cs
@@ -83,11 +85,13 @@ System.Object
         ├── Door                            Assets/Scripts/World/Door.cs
         │       al tocar al jugador carga sceneName y recuerda spawnName. Cada instancia de la escena trae sus dos textos.
         ├── PlayerArrival                   Assets/Scripts/World/PlayerArrival.cs
-        │       en el prefab del jugador. Si hay un spawn pendiente, mueve a Quote a ese objeto vacío.
+        │       en el prefab del jugador. Si se continúa, lo pone donde se guardó. Si hay un spawn pendiente, en ese objeto vacío.
         ├── MapBackground                   Assets/Scripts/World/MapBackground.cs
         │       repite la imagen de fondo de la cueva y la mueve a la mitad de la velocidad de la cámara.
         ├── WeaponInventoryUI               Assets/Scripts/UI/WeaponInventoryUI.cs
         │       fila de iconos de las armas (Gun.inventoryIcon) arriba a la izquierda. Vive en el prefab WeaponInventoryCanvas y se actualiza con GunController.OnGunChanged.
+        ├── TitleMenu                       Assets/Scripts/UI/TitleMenu.cs
+        │       en la escena Titulo. «continue» o «new game», y después file 1, file 2 o file 3. La manita del guardado marca la opción.
         ├── DialogueBox                     Assets/Scripts/UI/DialogueBox.cs
         │       en el Canvas de la escena, apagado. El texto es msj. El dibujo del cofre es el hijo objeto. yes, no y manita salen en la pregunta del guardado. Abajo abre; el salto avanza y cierra. El flujo está en Docs/dialogo.md.
         ├── LifeCapsule                     Assets/Scripts/World/LifeCapsule.cs
@@ -97,7 +101,7 @@ System.Object
         ├── HeartComputer                   Assets/Scripts/World/HeartComputer.cs
         │       en ComputadoraCorazon. Abajo abre «life refilled». Al cerrar, RefillHealth deja la vida actual en el máximo. Se puede usar otra vez.
         └── SavePoint                       Assets/Scripts/World/SavePoint.cs
-                en el prefab SavePoint. Abajo abre «Do you want to save». La manita marca yes o no. Yes guarda escena, lugar y vida, y deja «Game Saved.».
+                en el prefab SavePoint. Abajo abre «Do you want to save». La manita marca yes o no. Yes sobreescribe el archivo elegido y deja «Game Saved.».
 ```
 
 `General` y `Direction` no declaran padre: en C# quedan bajo `System.Object`. `IHittable` no hereda de nada.
@@ -134,7 +138,7 @@ El murciélago lleva los tres: `BatBehaviour`, `ContactHazard` (`damageOnHit: 1`
 - Basu está en `Assets/Prefabs/Enemies/Basu/Basu.prefab`. `Fly.anim` son las alas y `Charge.anim` la mancha verde. El bool es `Charging`. La bala es `BasuShot.prefab`, el orbe verde. No tiene gravedad.
 - EggCritter está en `Assets/Prefabs/Enemies/EggCritter/EggCritter.prefab`. Usa `EggCritterBehaviour`: la misma lógica del critter, con vida 4, vista 10 y salto 10. En el suelo parpadea; al saltar usa el cuadro de la boca abierta.
 - El prefab de Behemoth es `Assets/Prefabs/Enemies/Behemoth/Behemoth.prefab`, con `Walk.anim`, `Angry.anim` y `BehemothAnimatorController.controller` (bool `Angry`). El dibujo sale de `Assets/Textures/Sprites/NPC/NpcEggs1.png`: ocho cuadros grises de 32×24 (caminar) y cuatro rojos (enfado). Pivote abajo. Hay una instancia en `PrimeraCueva`, en (12.5, -9.5), el mismo suelo que el critter. Misma idea de colliders y rigidbody que Bastl. Vida 6. Camina a 3 y, si `SeesPlayer` es cierto, a `angrySpeed` (6). Si el jugador se va o un muro lo tapa, vuelve al paso gris.
-- De `NpcSym.png` salieron hojas propias y prefabs en `Assets/Prefabs/Objetos/`: `IconoGuardado` (el disquete), `Cofre`, `ComputadoraCorazon`, `CapsulaCorazon`, `CorazonVida`, `Corazones`, `MunicionMisil` (el rombo que gira), `BalasMisil` (las barras azules) y `Llave`. `CapsulaCorazon` lleva `LifeCapsule`: un trigger, las frases en el propio componente y, al cerrar el cuadro, +3 de vida máxima. `Cofre` lleva `TreasureChest`: un trigger, orden de dibujo -1, y en la instancia de la escena `itemName` e `itemSprite`. `ComputadoraCorazon` lleva `HeartComputer`: un trigger, orden de dibujo -1 y, al cerrar el cuadro, la vida actual vuelve al máximo. `SavePoint` lleva el mismo nombre de script: un trigger, orden de dibujo -1, y al confirmar `yes` escribe en `PlayerPrefs` la escena, la posición y la vida. El cuadro es el `Canvas` de la escena, apagado. El texto es `msj` y el dibujo del cofre es `objeto`. La puerta está en `Assets/Prefabs/Enemies/Puerta/Puerta.prefab`, con sus tres cuadros. El viaje no va en el prefab: en la escena se le agrega `Door` (`sceneName`, `spawnName`) y el `BoxCollider2D` queda en trigger. `PlayerArrival` va en el prefab del jugador.
+- De `NpcSym.png` salieron hojas propias y prefabs en `Assets/Prefabs/Objetos/`: `IconoGuardado` (el disquete), `Cofre`, `ComputadoraCorazon`, `CapsulaCorazon`, `CorazonVida`, `Corazones`, `MunicionMisil` (el rombo que gira), `BalasMisil` (las barras azules) y `Llave`. `CapsulaCorazon` lleva `LifeCapsule`: un trigger, las frases en el propio componente y, al cerrar el cuadro, +3 de vida máxima. `Cofre` lleva `TreasureChest`: un trigger, orden de dibujo -1, y en la instancia de la escena `itemName` e `itemSprite`. `ComputadoraCorazon` lleva `HeartComputer`: un trigger, orden de dibujo -1 y, al cerrar el cuadro, la vida actual vuelve al máximo. `SavePoint` lleva el mismo nombre de script: un trigger, orden de dibujo -1, y al confirmar `yes` sobreescribe en `PlayerPrefs` el archivo elegido: escena, posición, vida, armas y lo recogido. El cuadro es el `Canvas` de la escena, apagado. El texto es `msj` y el dibujo del cofre es `objeto`. La puerta está en `Assets/Prefabs/Enemies/Puerta/Puerta.prefab`, con sus tres cuadros. El viaje no va en el prefab: en la escena se le agrega `Door` (`sceneName`, `spawnName`) y el `BoxCollider2D` queda en trigger. `PlayerArrival` va en el prefab del jugador.
 - Instancias: una en `SampleScene` (en -3, 3) y tres en `PrimeraCueva` (`Bat`, `Bat (1)`, `Bat (2)`). Cada una solo cambia la posición. El prefab trae la capa Enemies (11), SpriteRenderer, Animator, CircleCollider2D, Rigidbody2D (sin gravedad, rotación congelada), BatBehaviour (`life: 5`), ContactHazard (`damageOnHit: 1`) y Surface (`particle_blood`).
 - `Site_Bat_01`, `Site_Bat_02` y `Site_Bat_03` en `PrimeraCueva` son transforms vacíos. No tienen script.
 - `Enemy` no está colgado solo. En la escena el componente es `BatBehaviour`. En `Awake` copia su `life` a `maxHealth` y luego `Entity` llena la vida actual. Un jefe que herede de `Enemy` hace lo mismo con otro número.

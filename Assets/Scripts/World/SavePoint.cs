@@ -1,9 +1,8 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // Disquete de guardado. Encima, la flecha de abajo abre «Do you want to save».
 // La manita marca yes o no y se mueve con las flechas izquierda y derecha.
-// El salto confirma. Yes guarda y deja «Game Saved.»; el salto siguiente cierra.
+// El salto confirma. Yes sobreescribe el archivo elegido y deja «Game Saved.»; el salto siguiente cierra.
 // No cierra sin guardar. Se puede usar otra vez. El flujo está en Docs/dialogo.md.
 public class SavePoint : MonoBehaviour
 {
@@ -32,17 +31,7 @@ public class SavePoint : MonoBehaviour
 
     void WriteSave()
     {
-        Player player = Player.instance;
-        if (player == null)
-            return;
-
-        PlayerPrefs.SetString("save.scene", SceneManager.GetActiveScene().name);
-        Vector3 position = player.transform.position;
-        PlayerPrefs.SetFloat("save.x", position.x);
-        PlayerPrefs.SetFloat("save.y", position.y);
-        PlayerPrefs.SetInt("save.health", player.Health);
-        PlayerPrefs.SetInt("save.maxHealth", player.maxHealth);
-        PlayerPrefs.Save();
+        SaveSlots.WriteCurrent();
     }
 
     bool PressedDown()

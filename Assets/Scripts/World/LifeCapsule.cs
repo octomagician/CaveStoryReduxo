@@ -17,6 +17,15 @@ public class LifeCapsule : MonoBehaviour
     int overlaps;
     bool used;
 
+    void Start()
+    {
+        if (!SaveSlots.IsTaken(SaveSlots.WorldId(this)))
+            return;
+
+        used = true;
+        Destroy(gameObject);
+    }
+
     void Update()
     {
         if (used || overlaps == 0 || DialogueBox.IsOpen)
@@ -37,6 +46,8 @@ public class LifeCapsule : MonoBehaviour
 
     void Collect()
     {
+        SaveSlots.MarkTaken(SaveSlots.WorldId(this));
+
         if (Player.instance != null)
             Player.instance.IncreaseMaxHealth(maxLifeBonus);
 
