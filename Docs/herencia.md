@@ -29,7 +29,7 @@ System.Object
         │   └── Enemy : IHittable           Assets/Scripts/AI/Enemy.cs
         │       │   recibe balas: OnHit resta projectile.damage, muestra un letrero -N en el impacto
         │       │   y suelta tres círculos en el centro del sprite
-        │       │   Die reproduce deathSound con Sound.Play, suelta experiencia y apaga el objeto con SetActive(false). No lo destruye.
+        │       │   Die reproduce deathSound con Sound.Play, suelta experiencia, tira el corazón y apaga el objeto con SetActive(false). No lo destruye.
         │       │   sightDistance y SeesPlayer: el jugador está cerca si entra en esa distancia y un muro (capa Obstacles) no lo tapa.
         │       │   El rayo sale del centro del sprite. Cualquier hijo puede cambiar de actitud con eso.
         │       ├── BatBehaviour            Assets/Scripts/AI/BatBehaviour.cs
@@ -79,7 +79,9 @@ System.Object
         ├── DamagePopup                     Assets/Scripts/AI/DamagePopup.cs
         │       letrero rojo en píxeles. Show(posición, cantidad) arma "-N", salta y se borra. No es hijo del enemigo.
         ├── ExperienceDrop                  Assets/Scripts/AI/ExperienceDrop.cs
-        │       triángulo naranja que suelta un enemigo. Al aparecer sale empujado, una animación gira su sprite, cae y rebota en el suelo. Guarda value. No lo recoge nadie todavía.
+        │       triángulo naranja que suelta un enemigo. Al aparecer sale empujado, una animación gira su sprite, cae y rebota en el suelo. Guarda value. El jugador lo recoge y la experiencia va al arma equipada.
+        ├── HeartDrop                       Assets/Scripts/AI/HeartDrop.cs
+        │       corazón que suelta un enemigo. Mismo vuelo que la experiencia. Al tocarlo, AddHealth suma healAmount y se destruye. CorazonVida trae 1. Corazones trae 3.
         ├── Sound                           Assets/Scripts/Misc/Sound.cs
         │       reproductor único. Play(AudioClip) hace PlayOneShot en el AudioSource del mismo objeto. El clip no vive aquí.
         ├── Door                            Assets/Scripts/World/Door.cs
@@ -143,10 +145,10 @@ El murciélago lleva los tres: `BatBehaviour`, `ContactHazard` (`damageOnHit: 1`
 - `Site_Bat_01`, `Site_Bat_02` y `Site_Bat_03` en `PrimeraCueva` son transforms vacíos. No tienen script.
 - `Enemy` no está colgado solo. En la escena el componente es `BatBehaviour`. En `Awake` copia su `life` a `maxHealth` y luego `Entity` llena la vida actual. Un jefe que herede de `Enemy` hace lo mismo con otro número.
 - La salud vive en `Entity`. `Player` también hereda de ahí. Mover la salud a `Enemy` deja al jugador sin ella.
-- `Die` de `Enemy` llama a `Sound.instance.Play(deathSound)`, luego a `base.Die()`, suelta `ExperienceDrop` con `experience` (el murciélago trae 1) y hace `SetActive(false)`. El murciélago y el critter tienen `ID39_snd_enemy_damage.wav` en `deathSound`. La vida se asigna en `Awake`, que no vuelve a correr si el objeto se reenciende.
+- `Die` de `Enemy` llama a `Sound.instance.Play(deathSound)`, luego a `base.Die()`, suelta `ExperienceDrop` con `experience` (el murciélago trae 1), tira el corazón y hace `SetActive(false)`. El sorteo del corazón es 1 de cada 7 para `CorazonVida`. Si al jugador le faltan más de 1 de vida, además 1 de cada 5 suelta `Corazones`. Los dos pueden salir en la misma muerte. El murciélago y el critter tienen `ID39_snd_enemy_damage.wav` en `deathSound`. La vida se asigna en `Awake`, que no vuelve a correr si el objeto se reenciende.
 - El objeto `Audio` está solo en `PrimeraCueva`. Lleva `Sound` y un `AudioSource` sin clip y sin loop. `Awake` de `Sound` llena `instance`. Sin ese objeto en la escena que corre, `Sound.instance` es null y `Die` lanza `NullReferenceException` antes de apagar al enemigo.
 - Ese apagado no se guarda en el `.unity`. `SceneManager.LoadScene` en modo Single descarga la copia y crea otra desde el archivo, activa y con la vida llena. En modo Additive, si la escena sigue cargada, el murciélago apagado sigue muerto.
-- El pool (`ObjectPoolManager`) recicla proyectiles y partículas. Los enemigos no entran en él. El cristal `ExperienceDrop` se instancia al morir: sale empujado, cae y rebota. El giro es la animación `ExperienceDropSpin`, que rota el transform del hijo `Sprite`. El dibujo es un solo sprite, `Assets/Textures/Sprites/Weapons/ExperienceDrop.png`. `Destroy` lo borra a los 30 segundos. Guarda `value` y nadie lo recoge todavía. El collider sólido ignora Player y Enemies; el trigger sigue pudiendo tocar al jugador.
+- El pool (`ObjectPoolManager`) recicla proyectiles y partículas. Los enemigos no entran en él. El cristal `ExperienceDrop` se instancia al morir: sale empujado, cae y rebota. El giro es la animación `ExperienceDropSpin`, que rota el transform del hijo `Sprite`. El dibujo es un solo sprite, `Assets/Textures/Sprites/Weapons/ExperienceDrop.png`. `Destroy` lo borra a los 30 segundos. Guarda `value`. Al tocar al jugador, la experiencia va al arma equipada. El collider sólido ignora Player y Enemies; el trigger sigue pudiendo tocar al jugador. `CorazonVida` y `Corazones` hacen el mismo vuelo con `HeartDrop`: círculo sólido, trigger, y `healAmount` 1 y 3. El enemigo los referencia en `smallHeartPrefab` y `bigHeartPrefab`.
 - El golpe de una bala en un enemigo, aparte de la sangre de `Surface`, nace en el centro del `SpriteRenderer`. El prefab `Assets/Prefabs/Particles/EnemyHitCaret.prefab` trae tres círculos (`Circle`, `Circle (1)`, `Circle (2)`). La animación `EnemyHitCaret` pasa por `Caret_11`, `Caret_12`, `Caret_13` y `Caret_14` y los separa. Ese movimiento no está en código. `PoolableAnimator` reinicia el estado `Pop` y apaga el objeto al terminar el clip, para que el pool lo reutilice. El tag es `particle_enemyhit` (tamaño 8) en `PrimeraCueva`, `SegundaCueva` y `SampleScene`. El murciélago y el critter lo traen en `hitCaretTag`.
 - Capas en `ProjectSettings/TagManager.asset`: 9 Player, 10 Obstacles, 11 Enemies, 12 PlayerProjectiles, 13 Hazards. La Polar Star pega en Obstacles y Enemies (`hittableMask` bits 3072).
 - La `Main Camera` es hija del jugador en `PrimeraCueva`, `SegundaCueva` y `SampleScene`. No hay script que la mueva: su posición local es (0, 0, -10) y se desplaza con él. Sigue teniendo `PixelPerfectCamera` (16 píxeles por unidad, referencia 320×240). `EscenaBase` no tiene jugador, así que ahí la cámara queda en la raíz.
