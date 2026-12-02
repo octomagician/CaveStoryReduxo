@@ -1,0 +1,53 @@
+using UnityEngine;
+
+// Computadora del corazón. Encima, la flecha de abajo abre el cuadro.
+// La frase es «life refilled». Al cerrar, la vida actual vuelve al máximo.
+// Se puede usar otra vez. El flujo está en Docs/dialogo.md.
+public class HeartComputer : MonoBehaviour
+{
+    [TextArea(1, 3)]
+    public string[] lines =
+    {
+        "life refilled"
+    };
+
+    int overlaps;
+
+    void Update()
+    {
+        if (overlaps == 0 || DialogueBox.IsOpen)
+            return;
+
+        if (!PressedDown())
+            return;
+
+        DialogueBox box = DialogueBox.FindBox();
+        if (box == null)
+            return;
+
+        box.Show(lines, Refill);
+    }
+
+    void Refill()
+    {
+        if (Player.instance != null)
+            Player.instance.RefillHealth();
+    }
+
+    bool PressedDown()
+    {
+        return Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S);
+    }
+
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+            overlaps++;
+    }
+
+    void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+            overlaps = Mathf.Max(0, overlaps - 1);
+    }
+}

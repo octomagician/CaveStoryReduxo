@@ -25,6 +25,12 @@ public class Entity : MonoBehaviour {
         CapHealth();
     }
 
+    // La computadora del corazón deja la vida actual en el máximo.
+    public void RefillHealth()
+    {
+        health = maxHealth;
+    }
+
     protected virtual void Die()
     {
         Debug.Log(name + " died!");

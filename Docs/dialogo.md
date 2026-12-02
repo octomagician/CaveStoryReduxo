@@ -20,5 +20,6 @@ Mientras el cuadro está abierto, `DialogueBox.IsOpen` es cierto. `Player` y `Gu
 |---|---|---|
 | `LifeCapsule` | las dos cadenas de su componente | sube la vida máxima y se destruye |
 | `TreasureChest` | `opened the treatuse chest.` y después `Obtained the ` más `itemName` | el cofre se queda en `CofreAbierto` (el dibujo abierto, sin el rosa de fondo). En la segunda frase muestra `itemSprite` en `objeto` |
+| `HeartComputer` | `life refilled` | la vida actual vuelve al máximo. La computadora se queda y se puede usar otra vez |
 
 `itemName` e `itemSprite` se llenan en el cofre de la escena, no en el prefab.
