@@ -1,15 +1,15 @@
 using System;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
-// Cuadro de la parte de abajo. Empieza apagado.
-// Show lo enciende, pone el texto que trae el objeto y deja el juego quieto
+// Vive en el Canvas de la escena, apagado. El texto es el objeto msj.
+// Show enciende el Canvas, escribe la frase del objeto y deja el juego quieto
 // hasta que el salto recorra todas las líneas.
 public class DialogueBox : MonoBehaviour
 {
     public static bool IsOpen { get; private set; }
 
-    public Text message;
+    public TMP_Text message;
 
     string[] lines;
     int index;
@@ -20,12 +20,6 @@ public class DialogueBox : MonoBehaviour
     public static DialogueBox FindBox()
     {
         return FindFirstObjectByType<DialogueBox>(FindObjectsInactive.Include);
-    }
-
-    void Awake()
-    {
-        if (message != null && message.font == null)
-            message.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     }
 
     // lines son las frases de ese objeto, en orden. onClosed corre al cerrar.
@@ -42,12 +36,8 @@ public class DialogueBox : MonoBehaviour
         finishThisFrame = false;
         IsOpen = true;
         Time.timeScale = 0f;
-        gameObject.SetActive(true);
-
-        if (message.font == null)
-            message.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
         message.text = lines[0];
+        gameObject.SetActive(true);
         return true;
     }
 
