@@ -12,6 +12,8 @@ El jugador tiene que estar encima del objeto. Encima quiere decir que su `Hitbox
 2. Cada salto (espacio, el botón `Fire1`) cambia `msj` por la frase siguiente.
 3. El salto que sigue a la última frase apaga el `Canvas`, esconde `objeto` si estaba visible y devuelve el tiempo a 1.
 
+El punto de guardado usa el mismo cuadro, con una pregunta. `yes` y `no` salen debajo de `msj`. La manita (el hijo `manita`) marca la opción y empieza en `yes`. La flecha izquierda la deja en `yes` y la derecha en `no`. El salto confirma. `yes` guarda y cambia el texto a `Game Saved.`; el salto siguiente cierra. `no` cierra sin guardar.
+
 Mientras el cuadro está abierto, `DialogueBox.IsOpen` es cierto. `Player` y `GunController` no leen input en ese rato, así que el salto que pasa de frase no hace brincar a Quote.
 
 ## Quién lo usa
@@ -21,5 +23,6 @@ Mientras el cuadro está abierto, `DialogueBox.IsOpen` es cierto. `Player` y `Gu
 | `LifeCapsule` | las dos cadenas de su componente | sube la vida máxima y se destruye |
 | `TreasureChest` | `opened the treatuse chest.` y después `Obtained the ` más `itemName` | el cofre se queda en `CofreAbierto` (el dibujo abierto, sin el rosa de fondo). En la segunda frase muestra `itemSprite` en `objeto` |
 | `HeartComputer` | `life refilled` | la vida actual vuelve al máximo. La computadora se queda y se puede usar otra vez |
+| `SavePoint` | `Do you want to save`, con `yes` y `no` | `yes` guarda la escena, el lugar y la vida, muestra `Game Saved.` y el salto siguiente cierra. `no` cierra. El disquete se queda |
 
 `itemName` e `itemSprite` se llenan en el cofre de la escena, no en el prefab.

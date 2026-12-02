@@ -5,6 +5,8 @@ public class Entity : MonoBehaviour {
     public int maxHealth = 5;
     private int health; // Vida actual
 
+    public int Health { get { return health; } }
+
     protected virtual void Awake()
     {
         health = maxHealth;
