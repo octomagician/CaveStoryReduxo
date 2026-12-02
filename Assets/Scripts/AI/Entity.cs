@@ -14,6 +14,17 @@ public class Entity : MonoBehaviour {
 
     public void SubtractHealth(int m) { ModHealth(-m); } // Recibir daño
 
+    // La cápsula sube el tope y también la vida actual, en la misma cantidad.
+    public void IncreaseMaxHealth(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        maxHealth += amount;
+        health += amount;
+        CapHealth();
+    }
+
     protected virtual void Die()
     {
         Debug.Log(name + " died!");

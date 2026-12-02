@@ -9,6 +9,7 @@ public class CritterBehaviour : Enemy {
 
     public int life = 2;
     public float jumpSpeed = 7f;
+    public float hopSpeed = 2f;
     public Sprite jumpSprite;
     public AudioClip jumpSound;
 
@@ -40,11 +41,15 @@ public class CritterBehaviour : Enemy {
 
         if (grounded && rigidBody.linearVelocity.y <= 0.05f && SeesPlayer())
         {
-            rigidBody.linearVelocity = new Vector2(0f, jumpSpeed);
+            float direction = Mathf.Sign(player.transform.position.x - transform.position.x);
+            if (Mathf.Abs(player.transform.position.x - transform.position.x) < 0.05f)
+                direction = 0f;
+
+            rigidBody.linearVelocity = new Vector2(direction * hopSpeed, jumpSpeed);
             Sound.instance.Play(jumpSound);
             inAir = true;
         }
-        else
+        else if (!inAir)
         {
             rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
         }
