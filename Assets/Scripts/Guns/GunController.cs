@@ -39,6 +39,9 @@ public class GunController : MonoBehaviour {
 
     private void Update()
     {
+        if (DialogueBox.IsOpen)
+            return;
+
         SwitchingWeapons();
         PointInDirectionOfPlayer();
         Shooting();
@@ -319,7 +322,7 @@ public class GunController : MonoBehaviour {
 
     // balas máximas del arma.
     // FUTURO (aún NO configurado): sumar aquí 'cápsulas de vida recogidas * ammoPerCapsule' (5 por cápsula).
-    // Hoy no hay conteo de cápsulas (CapsulaCorazon no tiene script), así que solo cuenta la base.
+    // LifeCapsule todavía no lleva esta cuenta, así que solo entra la base.
     public int GetMaxAmmo(int gunIndex)
     {
         return gunsOwned[gunIndex].baseMaxAmmo;

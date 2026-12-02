@@ -33,8 +33,8 @@ public class Gun : ScriptableObject {
     public float ammoRechargeSeconds; // segundos que tarda en recargarse de 0 al máximo (ritmo constante); 0 = no se recarga
     public int rechargeBlockedFromLevel = 2; // desde este nivel NO recarga mientras se mantiene presionado el disparo (en niveles menores recarga siempre)
     public int baseMaxAmmo = 10; // balas máximas de base (misil: 10)
-    // FUTURO (aún NO está configurado): cada cápsula de vida recogida (prefab CapsulaCorazon, todavía sin script)
-    // debería subir el máximo en este número. Máximo real = baseMaxAmmo + cápsulas * ammoPerCapsule.
+    // FUTURO (aún NO está configurado): cada LifeCapsule recogida debería subir el máximo en este número.
+    // Máximo real = baseMaxAmmo + cápsulas * ammoPerCapsule. La cápsula ya sube la vida, pero no avisa aquí.
     // Cuando exista el conteo de cápsulas, sumarlo en GunController.GetMaxAmmo.
     public int ammoPerCapsule = 5;
     public Sprite inventoryIcon; // icono del HUD (ArmsImage), distinto del sprite en la mano

@@ -73,6 +73,9 @@ public class Player : Entity {
 
     private void Update()
     {
+		if (DialogueBox.IsOpen)
+			return;
+
 		GetInput ();
 		Animation ();
 		Horizontal ();
