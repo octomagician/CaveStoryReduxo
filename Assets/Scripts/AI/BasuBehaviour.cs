@@ -1,71 +1,74 @@
 using UnityEngine;
 
-public class BasuBehaviour : WalkerBehaviour
+public class BasuBehaviour : FollowerBehaviour
 {
     public GameObject shotPrefab;
     public float shotSpeed = 5f;
     public float chargeTime = 0.45f;
     public float shotCooldown = 1.5f;
+    public float attackDistance = 3.5f;
 
-    int life = 4;
-    Animator animator;
     float charging;
     float cooldown;
     bool chargingNow;
 
     protected override void Awake()
     {
-        maxHealth = life;
-        moveSpeed = 2f;
-        base.Awake();
-    }
+        life = 4;
+        flies = true;
+        hopSpeed = 2f;
+        keepDistance = attackDistance;
 
-    protected override void Start()
-    {
-        base.Start();
-        animator = GetComponent<Animator>();
+        maxHealth = life;
+        base.Awake();
     }
 
     protected override void FixedUpdate()
     {
+        keepDistance = attackDistance;
+
         if (cooldown > 0f)
             cooldown -= Time.fixedDeltaTime;
 
         bool sees = SeesPlayer();
+        bool inRange = sees && InAttackRange();
+
         if (charging > 0f)
         {
             charging -= Time.fixedDeltaTime;
-            rigidBody.linearVelocity = Vector2.zero;
-            FacePlayer();
+            holdStill = true;
             if (charging <= 0f)
             {
                 chargingNow = false;
+                holdStill = false;
                 if (sees)
                     Fire();
             }
         }
-        else if (sees && cooldown <= 0f)
+        else if (inRange && cooldown <= 0f)
         {
             charging = chargeTime;
             chargingNow = true;
-            FacePlayer();
-            rigidBody.linearVelocity = Vector2.zero;
+            holdStill = true;
         }
         else
         {
-            base.FixedUpdate();
+            holdStill = false;
         }
 
         if (animator != null)
             animator.SetBool("Charging", chargingNow);
+
+        base.FixedUpdate();
     }
 
-    void FacePlayer()
+    bool InAttackRange()
     {
-        if (player == null || spriteRenderer == null)
-            return;
+        if (player == null)
+            return false;
 
-        spriteRenderer.flipX = player.transform.position.x > transform.position.x;
+        float distance = Vector2.Distance(transform.position, player.transform.position);
+        return Mathf.Abs(distance - keepDistance) <= 0.75f;
     }
 
     void Fire()

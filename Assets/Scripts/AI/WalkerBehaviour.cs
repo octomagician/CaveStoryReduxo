@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Camina a moveSpeed y da la vuelta al topar con un muro. Bastl, Behemoth, Beetle y Basu cuelgan de aquí.
+// Camina a moveSpeed y da la vuelta al topar con un muro. No voltea el dibujo: eso lo hacen los hijos.
 public class WalkerBehaviour : Enemy
 {
     public float moveSpeed = 8f;
@@ -41,7 +41,6 @@ public class WalkerBehaviour : Enemy
         }
 
         rigidBody.linearVelocity = new Vector2(direction * CurrentSpeed(), rigidBody.linearVelocity.y);
-        spriteRenderer.flipX = direction > 0;
     }
 
     protected virtual float CurrentSpeed()

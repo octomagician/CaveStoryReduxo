@@ -12,13 +12,14 @@ Entity : MonoBehaviour          salud
 ├── Player
 └── Enemy : IHittable           recibe balas y suelta tres círculos en el sprite; Die reproduce deathSound, suelta experiencia, a veces un corazón, y hace SetActive(false). SeesPlayer y sightDistance viven aquí
     ├── BatBehaviour           movimiento del murciélago
-    ├── CritterBehaviour       brinca hacia el jugador al verlo y reproduce jumpSound
-    │   └── EggCritterBehaviour
-    └── WalkerBehaviour        velocidad y vuelta al topar con un muro
-        ├── BastlBehaviour
-        ├── BehemothBehaviour  a 3; si ve al jugador, pasa a los cuadros rojos y corre más
-        ├── BeetleBehaviour    si ve al jugador, animación Alert
-        └── BasuBehaviour      vuela; si ve al jugador, carga y dispara BasuShot
+    ├── FollowerBehaviour      mira al jugador y lo sigue. flies: si vuela, si no brinca. El prefab Critter usa esta clase con flies en falso
+    │   ├── EggCritterBehaviour  flies no. Más vida, más vista y un salto más alto
+    │   ├── BeetleBehaviour      flies sí. Si ve al jugador, animación Alert
+    │   └── BasuBehaviour        flies sí. Se queda a attackDistance y dispara BasuShot
+    └── WalkerBehaviour        velocidad y vuelta al topar con un muro. No voltea el sprite
+        └── WalkGazeBehaviour   la mirada sigue la caminata y solo cambia al dar la vuelta
+            ├── BastlBehaviour
+            └── BehemothBehaviour  a 3; si ve al jugador, pasa a los cuadros rojos y corre más
 
 Projectile : MonoBehaviour
 └── Missile

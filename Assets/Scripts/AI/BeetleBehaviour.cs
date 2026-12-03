@@ -1,31 +1,23 @@
 using UnityEngine;
 
-public class BeetleBehaviour : WalkerBehaviour
+public class BeetleBehaviour : FollowerBehaviour
 {
-    int life = 3;
-
-    Animator animator;
-    bool alert;
-
     protected override void Awake()
     {
+        life = 3;
+        flies = true;
+        hopSpeed = 2.5f;
+        keepDistance = 0f;
+
         maxHealth = life;
-        moveSpeed = 2.5f;
         base.Awake();
     }
 
-    protected override void Start()
+    protected override void Update()
     {
-        base.Start();
-        animator = GetComponent<Animator>();
-    }
+        base.Update();
 
-    protected override void FixedUpdate()
-    {
-        alert = SeesPlayer();
         if (animator != null)
-            animator.SetBool("Alert", alert);
-
-        base.FixedUpdate();
+            animator.SetBool("Alert", SeesPlayer());
     }
 }

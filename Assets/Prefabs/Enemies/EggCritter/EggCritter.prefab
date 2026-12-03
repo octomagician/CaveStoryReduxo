@@ -189,6 +189,7 @@ MonoBehaviour:
   jumpSpeed: 10
   jumpSprite: {fileID: 21300040, guid: b99f8d732be919f49bc27cc73fd2ed72, type: 3}
   jumpSound: {fileID: 8300000, guid: 53f2a9aa2910c474cbecef0b195004b1, type: 3}
+  flies: 0
 --- !u!114 &470007
 MonoBehaviour:
   m_ObjectHideFlags: 0

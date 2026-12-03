@@ -34,20 +34,24 @@ System.Object
         │       │   El rayo sale del centro del sprite. Cualquier hijo puede cambiar de actitud con eso.
         │       ├── BatBehaviour            Assets/Scripts/AI/BatBehaviour.cs
         │       │       movimiento propio del murciélago (sube y baja) y mira al jugador.
-        │       ├── CritterBehaviour        Assets/Scripts/AI/CritterBehaviour.cs
-        │       │   │   quieto hasta ver al jugador cerca; entonces brinca hacia él (hopSpeed) y reproduce jumpSound.
-        │       │   └── EggCritterBehaviour Assets/Scripts/AI/EggCritterBehaviour.cs
-        │       │           misma lógica, con más vida, más vista y un salto más alto.
+        │       ├── FollowerBehaviour       Assets/Scripts/AI/FollowerBehaviour.cs
+        │       │   │   mira al jugador. Si lo ve, lo sigue. flies en falso: brinca (hopSpeed, jumpSpeed, jumpSound).
+        │       │   │   flies en verdadero: sin gravedad, vuela hacia él a hopSpeed. keepDistance, si es mayor que cero, es el radio al que no entra.
+        │       │   │   El prefab Critter usa esta clase con flies en falso.
+        │       │   ├── EggCritterBehaviour Assets/Scripts/AI/EggCritterBehaviour.cs
+        │       │   │       flies en falso. Vida 4, vista 10 y salto 10.
+        │       │   ├── BeetleBehaviour     Assets/Scripts/AI/BeetleBehaviour.cs
+        │       │   │       flies en verdadero. Vuela a 2.5 y entra hasta el jugador. Si lo ve, el Animator pasa de Walk a Alert.
+        │       │   └── BasuBehaviour       Assets/Scripts/AI/BasuBehaviour.cs
+        │       │           flies en verdadero. Vuela a 2 y se queda a attackDistance (3.5). Ahí carga y dispara BasuShot. Si el jugador se acerca, retrocede.
         │       └── WalkerBehaviour         Assets/Scripts/AI/WalkerBehaviour.cs
-        │           │   camina a moveSpeed. Al rayo de un muro (capa Obstacles) da la vuelta. El jugador no lo frena.
-        │           ├── BastlBehaviour      Assets/Scripts/AI/BastlBehaviour.cs
-        │           │       usa esa caminata. Vida 2, velocidad 8. El dibujo son las nubes de NpcEggs1.
-        │           ├── BehemothBehaviour   Assets/Scripts/AI/BehemothBehaviour.cs
-        │           │       camina a 3. Si ve al jugador, pasa a los cuadros rojos y corre a angrySpeed (6).
-        │           ├── BeetleBehaviour     Assets/Scripts/AI/BeetleBehaviour.cs
-        │           │       camina a 2.5. Si ve al jugador, el Animator pasa de Walk a Alert.
-        │           └── BasuBehaviour       Assets/Scripts/AI/BasuBehaviour.cs
-        │                   vuela a 2. Si ve al jugador, reproduce Charge y luego dispara BasuShot.
+        │           │   camina a moveSpeed. Al rayo de un muro (capa Obstacles) da la vuelta. El jugador no lo frena. No voltea el sprite.
+        │           └── WalkGazeBehaviour   Assets/Scripts/AI/WalkGazeBehaviour.cs
+        │               │   la mirada sigue el paso. Solo cambia flipX cuando la caminata da la vuelta, y una vez al empezar.
+        │               ├── BastlBehaviour  Assets/Scripts/AI/BastlBehaviour.cs
+        │               │       usa esa caminata. Vida 2, velocidad 8. El dibujo son las nubes de NpcEggs1.
+        │               └── BehemothBehaviour Assets/Scripts/AI/BehemothBehaviour.cs
+        │                       camina a 3. Si ve al jugador, pasa a los cuadros rojos y corre a angrySpeed (6).
         │
         ├── Projectile                      Assets/Scripts/Guns/Projectile.cs
         │   │   damage, speed, range. Al chocar llama OnHit en cada IHittable del collider.
@@ -135,10 +139,10 @@ El murciélago lleva los tres: `BatBehaviour`, `ContactHazard` (`damageOnHit: 1`
 
 - El prefab del murciélago es `Assets/Prefabs/Enemies/Bat/Bat.prefab`. En la misma carpeta están `Idle.anim` y `BatAnimatorController.controller` (un estado, Idle). El dibujo salió de `NpcCemet.png` y ahora vive en `Assets/Textures/Sprites/NPC/Bat.png` (tres cuadros, 16×16).
 - El critter usa `Assets/Textures/Sprites/NPC/Critter.png` (tres cuadros, 16×16), también sacados de `NpcCemet.png`: dos de espera y el salto.
-- El prefab de Bastl es `Assets/Prefabs/Enemies/Bastl/Bastl.prefab`, con `Walk.anim` y `BastlAnimatorController.controller`. El dibujo son seis cuadros de 32×16 en `NpcEggs1.png`, pivote abajo. El collider sólido excluye la capa Player; un trigger del mismo tamaño sigue lastimando por `ContactHazard`. El rigidbody ignora a otros enemigos, tiene gravedad y la rotación congelada. La caminata vive en `WalkerBehaviour`; Bastl solo fija la vida.
-- Beetle está en `Assets/Prefabs/Enemies/Beetle/Beetle.prefab`. `Walk.anim` son los cuadros verdes y `Alert.anim` los oscuros. El bool del Animator es `Alert`.
-- Basu está en `Assets/Prefabs/Enemies/Basu/Basu.prefab`. `Fly.anim` son las alas y `Charge.anim` la mancha verde. El bool es `Charging`. La bala es `BasuShot.prefab`, el orbe verde. No tiene gravedad.
-- EggCritter está en `Assets/Prefabs/Enemies/EggCritter/EggCritter.prefab`. Usa `EggCritterBehaviour`: la misma lógica del critter, con vida 4, vista 10 y salto 10. En el suelo parpadea; al saltar usa el cuadro de la boca abierta.
+- El prefab de Bastl es `Assets/Prefabs/Enemies/Bastl/Bastl.prefab`, con `Walk.anim` y `BastlAnimatorController.controller`. El dibujo son seis cuadros de 32×16 en `NpcEggs1.png`, pivote abajo. El collider sólido excluye la capa Player; un trigger del mismo tamaño sigue lastimando por `ContactHazard`. El rigidbody ignora a otros enemigos, tiene gravedad y la rotación congelada. La caminata vive en `WalkerBehaviour`; Bastl solo fija la vida. Bastl y Behemoth cuelgan de `WalkGazeBehaviour`: el sprite solo se voltea al dar la vuelta.
+- Beetle está en `Assets/Prefabs/Enemies/Beetle/Beetle.prefab`. `Walk.anim` son los cuadros verdes y `Alert.anim` los oscuros. El bool del Animator es `Alert`. `flies` está encendido: sin gravedad, mira al jugador y vuela hacia él cuando lo ve.
+- Basu está en `Assets/Prefabs/Enemies/Basu/Basu.prefab`. `Fly.anim` son las alas y `Charge.anim` la mancha verde. El bool es `Charging`. La bala es `BasuShot.prefab`, el orbe verde. `flies` está encendido y no tiene gravedad. Sigue al jugador y se detiene a `attackDistance` (3.5) para disparar. Si el jugador entra en ese radio, Basu se aleja.
+- El prefab del critter usa `FollowerBehaviour` con `flies` en falso: en el suelo brinca hacia el jugador. EggCritter está en `Assets/Prefabs/Enemies/EggCritter/EggCritter.prefab`. Usa `EggCritterBehaviour`: la misma lógica, con `flies` en falso, vida 4, vista 10 y salto 10. En el suelo parpadea; al saltar usa el cuadro de la boca abierta.
 - El prefab de Behemoth es `Assets/Prefabs/Enemies/Behemoth/Behemoth.prefab`, con `Walk.anim`, `Angry.anim` y `BehemothAnimatorController.controller` (bool `Angry`). El dibujo sale de `Assets/Textures/Sprites/NPC/NpcEggs1.png`: ocho cuadros grises de 32×24 (caminar) y cuatro rojos (enfado). Pivote abajo. Hay una instancia en `PrimeraCueva`, en (12.5, -9.5), el mismo suelo que el critter. Misma idea de colliders y rigidbody que Bastl. Vida 6. Camina a 3 y, si `SeesPlayer` es cierto, a `angrySpeed` (6). Si el jugador se va o un muro lo tapa, vuelve al paso gris.
 - De `NpcSym.png` salieron hojas propias y prefabs en `Assets/Prefabs/Objetos/`: `IconoGuardado` (el disquete), `Cofre`, `ComputadoraCorazon`, `CapsulaCorazon`, `CorazonVida`, `Corazones`, `MunicionMisil` (el rombo que gira), `BalasMisil` (las barras azules) y `Llave`. `CapsulaCorazon` lleva `LifeCapsule`: un trigger, las frases en el propio componente y, al cerrar el cuadro, +3 de vida máxima. `Cofre` lleva `TreasureChest`: un trigger, orden de dibujo -1, y en la instancia de la escena `itemName` e `itemSprite`. `ComputadoraCorazon` lleva `HeartComputer`: un trigger, orden de dibujo -1 y, al cerrar el cuadro, la vida actual vuelve al máximo. `SavePoint` lleva el mismo nombre de script: un trigger, orden de dibujo -1, y al confirmar `yes` sobreescribe en `PlayerPrefs` el archivo elegido: escena, posición, vida, armas y lo recogido. El cuadro es el `Canvas` de la escena, apagado. El texto es `msj` y el dibujo del cofre es `objeto`. La puerta está en `Assets/Prefabs/Enemies/Puerta/Puerta.prefab`, con sus tres cuadros. El viaje no va en el prefab: en la escena se le agrega `Door` (`sceneName`, `spawnName`) y el `BoxCollider2D` queda en trigger. `PlayerArrival` va en el prefab del jugador.
 - Instancias: una en `SampleScene` (en -3, 3) y tres en `PrimeraCueva` (`Bat`, `Bat (1)`, `Bat (2)`). Cada una solo cambia la posición. El prefab trae la capa Enemies (11), SpriteRenderer, Animator, CircleCollider2D, Rigidbody2D (sin gravedad, rotación congelada), BatBehaviour (`life: 5`), ContactHazard (`damageOnHit: 1`) y Surface (`particle_blood`).

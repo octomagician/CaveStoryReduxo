@@ -232,7 +232,9 @@ MonoBehaviour:
   deathSound: {fileID: 8300000, guid: 4318a7cdfd7ea424ab8207f9f5092f41, type: 3}
   hitCaretTag: particle_enemyhit
   sightDistance: 5
-  moveSpeed: 2.5
+  life: 3
+  hopSpeed: 2.5
+  flies: 1
 --- !u!114 &480008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -274,7 +276,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 1
+  m_GravityScale: 0
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
