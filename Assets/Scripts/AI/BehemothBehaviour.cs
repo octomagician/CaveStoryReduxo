@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class BehemothBehaviour : WalkerBehaviour
+public class BehemothBehaviour : WalkGazeBehaviour
 {
     public float angrySpeed = 6f;
 

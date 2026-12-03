@@ -1,9 +1,12 @@
 ﻿using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Entity : MonoBehaviour {
 
     public int maxHealth = 5;
     private int health; // Vida actual
+
+    public int Health { get { return health; } }
 
     protected virtual void Awake()
     {
@@ -25,9 +28,24 @@ public class Entity : MonoBehaviour {
         CapHealth();
     }
 
+    // La computadora del corazón deja la vida actual en el máximo.
+    public void RefillHealth()
+    {
+        health = maxHealth;
+    }
+
+    // Al continuar, la vida guardada reemplaza la del prefab.
+    public void Restore(int current, int maximum)
+    {
+        maxHealth = Mathf.Max(1, maximum);
+        health = Mathf.Clamp(current, 1, maxHealth);
+    }
+
     protected virtual void Die()
     {
         Debug.Log(name + " died!");
+        //descomentar una vez empecemos a moverle a la vida
+        //SceneManager.LoadScene(1);
     }
 
     private void CapHealth()

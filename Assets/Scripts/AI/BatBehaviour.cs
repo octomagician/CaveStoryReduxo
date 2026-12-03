@@ -3,15 +3,15 @@
 public class BatBehaviour : Enemy {
 
     SpriteRenderer spriteRenderer;
-    Rigidbody2D rigidBody;
+    protected Rigidbody2D rigidBody;
 
     float topY;
     float bottomY;
-    float verticalSpeed;
+    protected float verticalSpeed;
     bool goingUp;
 
     private int life = 2;
-    private float range = 1.5f;
+    protected float range = 1.5f;
     private float minSpeed = 1f;
     private float maxSpeed = 2.5f;
 
@@ -40,7 +40,7 @@ public class BatBehaviour : Enemy {
         LookAtPlayer();
     }
 
-    void Movement()
+    protected virtual void Movement()
     {
         if (goingUp && transform.position.y >= topY)
             goingUp = false;

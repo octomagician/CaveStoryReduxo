@@ -11,6 +11,8 @@ System.Object
 ├── enum Direction                          Assets/Scripts/Misc/General.cs
 ├── class General                           Assets/Scripts/Misc/General.cs
 │       utilidad estática: Direction2Vector. No es un componente.
+├── class SaveSlots                         Assets/Scripts/World/SaveSlots.cs
+│       tres archivos en PlayerPrefs. El título elige uno y el disquete lo sobreescribe. No es un componente.
 ├── interface IHittable                     Assets/Scripts/World/IHittable.cs
 │       void OnHit(Vector3 position, Projectile projectile)
 │
@@ -21,31 +23,39 @@ System.Object
     │
     └── MonoBehaviour
         ├── Entity                          Assets/Scripts/AI/Entity.cs
-        │   │   salud: maxHealth, health, AddHealth, SubtractHealth, Die
+        │   │   salud: maxHealth, health, Health, AddHealth, SubtractHealth, IncreaseMaxHealth, RefillHealth, Restore, Die
         │   ├── Player                      Assets/Scripts/Player/Player.cs
         │   │       también usa esa salud. Exige Controller2D en el mismo objeto.
         │   └── Enemy : IHittable           Assets/Scripts/AI/Enemy.cs
         │       │   recibe balas: OnHit resta projectile.damage, muestra un letrero -N en el impacto
         │       │   y suelta tres círculos en el centro del sprite
-        │       │   Die reproduce deathSound con Sound.Play, suelta experiencia y apaga el objeto con SetActive(false). No lo destruye.
+        │       │   Die reproduce deathSound con Sound.Play, suelta experiencia, tira el corazón y apaga el objeto con SetActive(false). No lo destruye.
         │       │   sightDistance y SeesPlayer: el jugador está cerca si entra en esa distancia y un muro (capa Obstacles) no lo tapa.
         │       │   El rayo sale del centro del sprite. Cualquier hijo puede cambiar de actitud con eso.
         │       ├── BatBehaviour            Assets/Scripts/AI/BatBehaviour.cs
-        │       │       movimiento propio del murciélago (sube y baja) y mira al jugador.
-        │       ├── CritterBehaviour        Assets/Scripts/AI/CritterBehaviour.cs
-        │       │   │   quieto hasta ver al jugador cerca; entonces brinca hacia él (hopSpeed) y reproduce jumpSound.
-        │       │   └── EggCritterBehaviour Assets/Scripts/AI/EggCritterBehaviour.cs
-        │       │           misma lógica, con más vida, más vista y un salto más alto.
+        │       │   │   movimiento propio del murciélago (sube y baja) y mira al jugador.
+        │       │   └── BatBlackBehaviour  Assets/Scripts/AI/BatBlackBehaviour.cs
+        │       │           el mismo vuelo, y de lado a lado. Dos subidas por cada ida y vuelta: un infinito. width es el ancho.
+        │       ├── MannanBehaviour         Assets/Scripts/AI/MannanBehaviour.cs
+        │       │       quieto. Si ve al jugador, dispara MannanShot. El disparo usa BasuShot.
+        │       ├── FollowerBehaviour       Assets/Scripts/AI/FollowerBehaviour.cs
+        │       │   │   mira al jugador. Si lo ve, lo sigue. flies en falso: brinca (hopSpeed, jumpSpeed, jumpSound).
+        │       │   │   flies en verdadero: sin gravedad, vuela hacia él a hopSpeed. keepDistance, si es mayor que cero, es el radio al que no entra.
+        │       │   │   El prefab Critter usa esta clase con flies en falso.
+        │       │   ├── EggCritterBehaviour Assets/Scripts/AI/EggCritterBehaviour.cs
+        │       │   │       flies en falso. Vida 4, vista 10 y salto 10.
+        │       │   ├── BeetleBehaviour     Assets/Scripts/AI/BeetleBehaviour.cs
+        │       │   │       flies en verdadero. Vuela a 2.5 y entra hasta el jugador. Si lo ve, el Animator pasa de Walk a Alert.
+        │       │   └── BasuBehaviour       Assets/Scripts/AI/BasuBehaviour.cs
+        │       │           flies en verdadero. Vuela a 2 y se queda a attackDistance (3.5). Ahí carga y dispara BasuShot. Si el jugador se acerca, retrocede.
         │       └── WalkerBehaviour         Assets/Scripts/AI/WalkerBehaviour.cs
-        │           │   camina a moveSpeed. Al rayo de un muro (capa Obstacles) da la vuelta. El jugador no lo frena.
-        │           ├── BastlBehaviour      Assets/Scripts/AI/BastlBehaviour.cs
-        │           │       usa esa caminata. Vida 2, velocidad 8. El dibujo son las nubes de NpcEggs1.
-        │           ├── BehemothBehaviour   Assets/Scripts/AI/BehemothBehaviour.cs
-        │           │       camina a 3. Si ve al jugador, pasa a los cuadros rojos y corre a angrySpeed (6).
-        │           ├── BeetleBehaviour     Assets/Scripts/AI/BeetleBehaviour.cs
-        │           │       camina a 2.5. Si ve al jugador, el Animator pasa de Walk a Alert.
-        │           └── BasuBehaviour       Assets/Scripts/AI/BasuBehaviour.cs
-        │                   vuela a 2. Si ve al jugador, reproduce Charge y luego dispara BasuShot.
+        │           │   camina a moveSpeed. Al rayo de un muro (capa Obstacles) da la vuelta. El jugador no lo frena. No voltea el sprite.
+        │           └── WalkGazeBehaviour   Assets/Scripts/AI/WalkGazeBehaviour.cs
+        │               │   la mirada sigue el paso. Solo cambia flipX cuando la caminata da la vuelta, y una vez al empezar.
+        │               ├── BastlBehaviour  Assets/Scripts/AI/BastlBehaviour.cs
+        │               │       usa esa caminata. Vida 2, velocidad 8. El dibujo son las nubes de NpcEggs1.
+        │               └── BehemothBehaviour Assets/Scripts/AI/BehemothBehaviour.cs
+        │                       camina a 3. Si ve al jugador, pasa a los cuadros rojos y corre a angrySpeed (6).
         │
         ├── Projectile                      Assets/Scripts/Guns/Projectile.cs
         │   │   damage, speed, range. Al chocar llama OnHit en cada IHittable del collider.
@@ -77,21 +87,31 @@ System.Object
         ├── DamagePopup                     Assets/Scripts/AI/DamagePopup.cs
         │       letrero rojo en píxeles. Show(posición, cantidad) arma "-N", salta y se borra. No es hijo del enemigo.
         ├── ExperienceDrop                  Assets/Scripts/AI/ExperienceDrop.cs
-        │       triángulo naranja que suelta un enemigo. Al aparecer sale empujado, una animación gira su sprite, cae y rebota en el suelo. Guarda value. No lo recoge nadie todavía.
+        │       triángulo naranja que suelta un enemigo. Al aparecer sale empujado, una animación gira su sprite, cae y rebota en el suelo. Guarda value. El jugador lo recoge y la experiencia va al arma equipada.
+        ├── HeartDrop                       Assets/Scripts/AI/HeartDrop.cs
+        │       corazón que suelta un enemigo. Mismo vuelo que la experiencia. Al tocarlo, AddHealth suma healAmount y se destruye. CorazonVida trae 1. Corazones trae 3.
         ├── Sound                           Assets/Scripts/Misc/Sound.cs
         │       reproductor único. Play(AudioClip) hace PlayOneShot en el AudioSource del mismo objeto. El clip no vive aquí.
         ├── Door                            Assets/Scripts/World/Door.cs
         │       al tocar al jugador carga sceneName y recuerda spawnName. Cada instancia de la escena trae sus dos textos.
         ├── PlayerArrival                   Assets/Scripts/World/PlayerArrival.cs
-        │       en el prefab del jugador. Si hay un spawn pendiente, mueve a Quote a ese objeto vacío.
+        │       en el prefab del jugador. Si se continúa, lo pone donde se guardó. Si hay un spawn pendiente, en ese objeto vacío.
         ├── MapBackground                   Assets/Scripts/World/MapBackground.cs
         │       repite la imagen de fondo de la cueva y la mueve a la mitad de la velocidad de la cámara.
         ├── WeaponInventoryUI               Assets/Scripts/UI/WeaponInventoryUI.cs
         │       fila de iconos de las armas (Gun.inventoryIcon) arriba a la izquierda. Vive en el prefab WeaponInventoryCanvas y se actualiza con GunController.OnGunChanged.
+        ├── TitleMenu                       Assets/Scripts/UI/TitleMenu.cs
+        │       en la escena Titulo. «continue» o «new game», y después file 1, file 2 o file 3. La manita del guardado marca la opción.
         ├── DialogueBox                     Assets/Scripts/UI/DialogueBox.cs
-        │       cuadro de abajo. Empieza apagado. Show pone el texto del objeto, deja Time.timeScale en 0 y avanza con el salto. Al terminar lo apaga y devuelve el tiempo.
-        └── LifeCapsule                     Assets/Scripts/World/LifeCapsule.cs
-                en CapsulaCorazon. Abajo, estando encima, abre el cuadro con sus frases. Al cerrar sube la vida máxima 3 y se destruye.
+        │       en el Canvas de la escena, apagado. El texto es msj. El dibujo del cofre es el hijo objeto. yes, no y manita salen en la pregunta del guardado. Abajo abre; el salto avanza y cierra. El flujo está en Docs/dialogo.md.
+        ├── LifeCapsule                     Assets/Scripts/World/LifeCapsule.cs
+        │       en CapsulaCorazon. Abajo, estando encima, abre el cuadro con sus frases. Al cerrar sube la vida máxima 3 y se destruye.
+        ├── TreasureChest                   Assets/Scripts/World/TreasureChest.cs
+        │       en Cofre. Abajo lo abre. La segunda frase es «Obtained the » más itemName. El dibujo es itemSprite, en el cuadro objeto. Los dos se ponen en la instancia de la escena.
+        ├── HeartComputer                   Assets/Scripts/World/HeartComputer.cs
+        │       en ComputadoraCorazon. Abajo abre «life refilled». Al cerrar, RefillHealth deja la vida actual en el máximo. Se puede usar otra vez.
+        └── SavePoint                       Assets/Scripts/World/SavePoint.cs
+                en el prefab SavePoint. Abajo abre «Do you want to save». La manita marca yes o no. Yes sobreescribe el archivo elegido y deja «Game Saved.».
 ```
 
 `General` y `Direction` no declaran padre: en C# quedan bajo `System.Object`. `IHittable` no hereda de nada.
@@ -123,20 +143,22 @@ El murciélago lleva los tres: `BatBehaviour`, `ContactHazard` (`damageOnHit: 1`
 
 - El prefab del murciélago es `Assets/Prefabs/Enemies/Bat/Bat.prefab`. En la misma carpeta están `Idle.anim` y `BatAnimatorController.controller` (un estado, Idle). El dibujo salió de `NpcCemet.png` y ahora vive en `Assets/Textures/Sprites/NPC/Bat.png` (tres cuadros, 16×16).
 - El critter usa `Assets/Textures/Sprites/NPC/Critter.png` (tres cuadros, 16×16), también sacados de `NpcCemet.png`: dos de espera y el salto.
-- El prefab de Bastl es `Assets/Prefabs/Enemies/Bastl/Bastl.prefab`, con `Walk.anim` y `BastlAnimatorController.controller`. El dibujo son seis cuadros de 32×16 en `NpcEggs1.png`, pivote abajo. El collider sólido excluye la capa Player; un trigger del mismo tamaño sigue lastimando por `ContactHazard`. El rigidbody ignora a otros enemigos, tiene gravedad y la rotación congelada. La caminata vive en `WalkerBehaviour`; Bastl solo fija la vida.
-- Beetle está en `Assets/Prefabs/Enemies/Beetle/Beetle.prefab`. `Walk.anim` son los cuadros verdes y `Alert.anim` los oscuros. El bool del Animator es `Alert`.
-- Basu está en `Assets/Prefabs/Enemies/Basu/Basu.prefab`. `Fly.anim` son las alas y `Charge.anim` la mancha verde. El bool es `Charging`. La bala es `BasuShot.prefab`, el orbe verde. No tiene gravedad.
-- EggCritter está en `Assets/Prefabs/Enemies/EggCritter/EggCritter.prefab`. Usa `EggCritterBehaviour`: la misma lógica del critter, con vida 4, vista 10 y salto 10. En el suelo parpadea; al saltar usa el cuadro de la boca abierta.
+- El prefab de Bastl es `Assets/Prefabs/Enemies/Bastl/Bastl.prefab`, con `Walk.anim` y `BastlAnimatorController.controller`. El dibujo son seis cuadros de 32×16 en `NpcEggs1.png`, pivote abajo. El collider sólido excluye la capa Player; un trigger del mismo tamaño sigue lastimando por `ContactHazard`. El rigidbody ignora a otros enemigos, tiene gravedad y la rotación congelada. La caminata vive en `WalkerBehaviour`; Bastl solo fija la vida. Bastl y Behemoth cuelgan de `WalkGazeBehaviour`: el sprite solo se voltea al dar la vuelta.
+- Beetle está en `Assets/Prefabs/Enemies/Beetle/Beetle.prefab`. `Walk.anim` son los cuadros verdes y `Alert.anim` los oscuros. El bool del Animator es `Alert`. `flies` está encendido: sin gravedad, mira al jugador y vuela hacia él cuando lo ve.
+- Balrog está en `Assets/Prefabs/Enemies/Balrog/Balrog.prefab`. El dibujo sale de `NpcBllg.png`: catorce cuadros de 40×24, solo el lado izquierdo (el otro es el volteo). `Idle.anim` recorre las caras. Al brincar usa el cuadro del salto. `FollowerBehaviour` con `flies` en falso, vida 20, vista 9, salto 6 y daño de contacto 4. No está puesto en ninguna escena. El humo y la roca de esa hoja no van en el prefab.
+- De `NpcWeed.png` salieron los enemigos de Grasstown, en `Assets/Prefabs/Enemies/`: `PowerCritter` (vida 8, brinca), `AquaCritter` (vuela; en la hoja se llama critter), `BatBlack` (el murciélago negro, `BatBlackBehaviour`: el vuelo del murciélago y un infinito de ancho `width`), `Mannan` (quieto, dispara `MannanShot`), `Jelly` y `Kurara`. Los que brincan o vuelan usan `FollowerBehaviour`. El corte de los cuadros está en el `.meta` de esa hoja. Frog, petit y el arte sin usar de esa hoja no tienen prefab.
+- Basu está en `Assets/Prefabs/Enemies/Basu/Basu.prefab`. `Fly.anim` son las alas y `Charge.anim` la mancha verde. El bool es `Charging`. La bala es `BasuShot.prefab`, el orbe verde. `flies` está encendido y no tiene gravedad. Sigue al jugador y se detiene a `attackDistance` (3.5) para disparar. Si el jugador entra en ese radio, Basu se aleja.
+- El prefab del critter usa `FollowerBehaviour` con `flies` en falso: en el suelo brinca hacia el jugador. EggCritter está en `Assets/Prefabs/Enemies/EggCritter/EggCritter.prefab`. Usa `EggCritterBehaviour`: la misma lógica, con `flies` en falso, vida 4, vista 10 y salto 10. En el suelo parpadea; al saltar usa el cuadro de la boca abierta.
 - El prefab de Behemoth es `Assets/Prefabs/Enemies/Behemoth/Behemoth.prefab`, con `Walk.anim`, `Angry.anim` y `BehemothAnimatorController.controller` (bool `Angry`). El dibujo sale de `Assets/Textures/Sprites/NPC/NpcEggs1.png`: ocho cuadros grises de 32×24 (caminar) y cuatro rojos (enfado). Pivote abajo. Hay una instancia en `PrimeraCueva`, en (12.5, -9.5), el mismo suelo que el critter. Misma idea de colliders y rigidbody que Bastl. Vida 6. Camina a 3 y, si `SeesPlayer` es cierto, a `angrySpeed` (6). Si el jugador se va o un muro lo tapa, vuelve al paso gris.
-- De `NpcSym.png` salieron hojas propias y prefabs en `Assets/Prefabs/Objetos/`: `IconoGuardado` (el disquete), `Cofre`, `ComputadoraCorazon`, `CapsulaCorazon`, `CorazonVida`, `Corazones`, `MunicionMisil` (el rombo que gira), `BalasMisil` (las barras azules) y `Llave`. `CapsulaCorazon` lleva `LifeCapsule`: un trigger, las frases en el propio componente y, al cerrar el cuadro, +3 de vida máxima. El cuadro es el prefab `DialogueCanvas`, apagado, en `PrimeraCueva`. La puerta está en `Assets/Prefabs/Enemies/Puerta/Puerta.prefab`, con sus tres cuadros. El viaje no va en el prefab: en la escena se le agrega `Door` (`sceneName`, `spawnName`) y el `BoxCollider2D` queda en trigger. `PlayerArrival` va en el prefab del jugador.
+- De `NpcSym.png` salieron hojas propias y prefabs en `Assets/Prefabs/Objetos/`: `IconoGuardado` (el disquete), `Cofre`, `ComputadoraCorazon`, `CapsulaCorazon`, `CorazonVida`, `Corazones`, `MunicionMisil` (el rombo que gira), `BalasMisil` (las barras azules) y `Llave`. `CapsulaCorazon` lleva `LifeCapsule`: un trigger, las frases en el propio componente y, al cerrar el cuadro, +3 de vida máxima. `Cofre` lleva `TreasureChest`: un trigger, orden de dibujo -1, y en la instancia de la escena `itemName` e `itemSprite`. `ComputadoraCorazon` lleva `HeartComputer`: un trigger, orden de dibujo -1 y, al cerrar el cuadro, la vida actual vuelve al máximo. `SavePoint` lleva el mismo nombre de script: un trigger, orden de dibujo -1, y al confirmar `yes` sobreescribe en `PlayerPrefs` el archivo elegido: escena, posición, vida, armas y lo recogido. El cuadro es el `Canvas` de la escena, apagado. El texto es `msj` y el dibujo del cofre es `objeto`. La puerta está en `Assets/Prefabs/Enemies/Puerta/Puerta.prefab`, con sus tres cuadros. El viaje no va en el prefab: en la escena se le agrega `Door` (`sceneName`, `spawnName`) y el `BoxCollider2D` queda en trigger. `PlayerArrival` va en el prefab del jugador.
 - Instancias: una en `SampleScene` (en -3, 3) y tres en `PrimeraCueva` (`Bat`, `Bat (1)`, `Bat (2)`). Cada una solo cambia la posición. El prefab trae la capa Enemies (11), SpriteRenderer, Animator, CircleCollider2D, Rigidbody2D (sin gravedad, rotación congelada), BatBehaviour (`life: 5`), ContactHazard (`damageOnHit: 1`) y Surface (`particle_blood`).
 - `Site_Bat_01`, `Site_Bat_02` y `Site_Bat_03` en `PrimeraCueva` son transforms vacíos. No tienen script.
 - `Enemy` no está colgado solo. En la escena el componente es `BatBehaviour`. En `Awake` copia su `life` a `maxHealth` y luego `Entity` llena la vida actual. Un jefe que herede de `Enemy` hace lo mismo con otro número.
 - La salud vive en `Entity`. `Player` también hereda de ahí. Mover la salud a `Enemy` deja al jugador sin ella.
-- `Die` de `Enemy` llama a `Sound.instance.Play(deathSound)`, luego a `base.Die()`, suelta `ExperienceDrop` con `experience` (el murciélago trae 1) y hace `SetActive(false)`. El murciélago y el critter tienen `ID39_snd_enemy_damage.wav` en `deathSound`. La vida se asigna en `Awake`, que no vuelve a correr si el objeto se reenciende.
+- `Die` de `Enemy` llama a `Sound.instance.Play(deathSound)`, luego a `base.Die()`, suelta `ExperienceDrop` con `experience` (el murciélago trae 1), tira el corazón y hace `SetActive(false)`. El sorteo del corazón es 1 de cada 7 para `CorazonVida`. Si al jugador le faltan más de 1 de vida, además 1 de cada 5 suelta `Corazones`. Los dos pueden salir en la misma muerte. El murciélago y el critter tienen `ID39_snd_enemy_damage.wav` en `deathSound`. La vida se asigna en `Awake`, que no vuelve a correr si el objeto se reenciende.
 - El objeto `Audio` está solo en `PrimeraCueva`. Lleva `Sound` y un `AudioSource` sin clip y sin loop. `Awake` de `Sound` llena `instance`. Sin ese objeto en la escena que corre, `Sound.instance` es null y `Die` lanza `NullReferenceException` antes de apagar al enemigo.
 - Ese apagado no se guarda en el `.unity`. `SceneManager.LoadScene` en modo Single descarga la copia y crea otra desde el archivo, activa y con la vida llena. En modo Additive, si la escena sigue cargada, el murciélago apagado sigue muerto.
-- El pool (`ObjectPoolManager`) recicla proyectiles y partículas. Los enemigos no entran en él. El cristal `ExperienceDrop` se instancia al morir: sale empujado, cae y rebota. El giro es la animación `ExperienceDropSpin`, que rota el transform del hijo `Sprite`. El dibujo es un solo sprite, `Assets/Textures/Sprites/Weapons/ExperienceDrop.png`. `Destroy` lo borra a los 30 segundos. Guarda `value` y nadie lo recoge todavía. El collider sólido ignora Player y Enemies; el trigger sigue pudiendo tocar al jugador.
+- El pool (`ObjectPoolManager`) recicla proyectiles y partículas. Los enemigos no entran en él. El cristal `ExperienceDrop` se instancia al morir: sale empujado, cae y rebota. El giro es la animación `ExperienceDropSpin`, que rota el transform del hijo `Sprite`. El dibujo es un solo sprite, `Assets/Textures/Sprites/Weapons/ExperienceDrop.png`. `Destroy` lo borra a los 30 segundos. Guarda `value`. Al tocar al jugador, la experiencia va al arma equipada. El collider sólido ignora Player y Enemies; el trigger sigue pudiendo tocar al jugador. `CorazonVida` y `Corazones` hacen el mismo vuelo con `HeartDrop`: círculo sólido, trigger, y `healAmount` 1 y 3. El enemigo los referencia en `smallHeartPrefab` y `bigHeartPrefab`.
 - El golpe de una bala en un enemigo, aparte de la sangre de `Surface`, nace en el centro del `SpriteRenderer`. El prefab `Assets/Prefabs/Particles/EnemyHitCaret.prefab` trae tres círculos (`Circle`, `Circle (1)`, `Circle (2)`). La animación `EnemyHitCaret` pasa por `Caret_11`, `Caret_12`, `Caret_13` y `Caret_14` y los separa. Ese movimiento no está en código. `PoolableAnimator` reinicia el estado `Pop` y apaga el objeto al terminar el clip, para que el pool lo reutilice. El tag es `particle_enemyhit` (tamaño 8) en `PrimeraCueva`, `SegundaCueva` y `SampleScene`. El murciélago y el critter lo traen en `hitCaretTag`.
 - Capas en `ProjectSettings/TagManager.asset`: 9 Player, 10 Obstacles, 11 Enemies, 12 PlayerProjectiles, 13 Hazards. La Polar Star pega en Obstacles y Enemies (`hittableMask` bits 3072).
 - La `Main Camera` es hija del jugador en `PrimeraCueva`, `SegundaCueva` y `SampleScene`. No hay script que la mueva: su posición local es (0, 0, -10) y se desplaza con él. Sigue teniendo `PixelPerfectCamera` (16 píxeles por unidad, referencia 320×240). `EscenaBase` no tiene jugador, así que ahí la cámara queda en la raíz.

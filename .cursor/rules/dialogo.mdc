@@ -1,0 +1,14 @@
+---
+description: Cómo se abre un cuadro de texto. Un canvas, abajo para empezar y salto para seguir.
+alwaysApply: true
+---
+
+# Diálogo
+
+Los textos pasan por `DialogueBox` (`Assets/Scripts/UI/DialogueBox.cs`). No crees otro canvas ni otro lector de frases. El detalle está en `Docs/dialogo.md`.
+
+El `Canvas` de la escena empieza apagado. El texto es el hijo `msj`. El dibujo, si el objeto trae uno, es el hijo `objeto`.
+
+El jugador, encima del objeto, pulsa abajo. Sale la primera frase de ese objeto y el tiempo se pausa. Cada salto muestra la siguiente. El salto de después de la última apaga el canvas y el tiempo vuelve a correr. El salto que avanza el texto no hace brincar a Quote.
+
+El save point pregunta en ese mismo cuadro. `yes` y `no` son hijos del canvas, y `manita` marca la opción. Izquierda y derecha la mueven. El salto confirma.
