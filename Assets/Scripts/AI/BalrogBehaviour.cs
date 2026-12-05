@@ -1,0 +1,216 @@
+using UnityEngine;
+
+public class BalrogBehaviour : Enemy
+{
+    protected SpriteRenderer spriteRenderer;
+    protected Rigidbody2D rigidBody;
+    protected Animator animator;
+
+    public int life = 60;
+    public float jumpSpeed = 3f;
+    public float hopSpeed = 1f;
+    public float chargeSpeed = 5f;
+    public Sprite jumpSprite;
+    public AudioClip jumpSound;
+
+    const int chargesPerCycle = 3;
+    const float recoverTime = 0.3f;
+    const float maxChargeTime = 1.2f;
+
+    Collider2D bodyCollider;
+    int chargesDone;
+    bool charging;
+    bool stomping;
+    bool started;
+    float recoverTimer;
+    float chargeDir = -1f;
+    float chargeTime;
+
+    protected override void Awake()
+    {
+        maxHealth = life;
+        base.Awake();
+    }
+
+    protected override void Start()
+    {
+        base.Start();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        rigidBody = GetComponent<Rigidbody2D>();
+        animator = GetComponent<Animator>();
+        bodyCollider = GetComponent<Collider2D>();
+    }
+
+    protected virtual void Update()
+    {
+        if (player == null)
+            player = Player.instance;
+        if (player == null || rigidBody == null)
+            return;
+
+        if (stomping)
+        {
+            HandleStomp();
+            return;
+        }
+
+        if (recoverTimer > 0f)
+        {
+            recoverTimer -= Time.deltaTime;
+            StopHorizontal();
+            PlayWalk();
+            return;
+        }
+
+        if (charging)
+        {
+            HandleCharge();
+            return;
+        }
+
+        if (!started)
+        {
+            if (!SeesPlayer())
+            {
+                StopHorizontal();
+                PlayWalk();
+                return;
+            }
+
+            started = true;
+        }
+
+        if (chargesDone < chargesPerCycle)
+            StartCharge();
+        else
+            StartStomp();
+    }
+
+    protected virtual void LateUpdate()
+    {
+        if (spriteRenderer == null)
+            return;
+
+        if (charging)
+            spriteRenderer.flipX = chargeDir > 0f;
+        else
+            LookAtPlayer();
+    }
+
+    void LookAtPlayer()
+    {
+        if (player == null)
+            player = Player.instance;
+        if (player == null)
+            return;
+
+        spriteRenderer.flipX = player.transform.position.x > transform.position.x;
+    }
+
+    void StartCharge()
+    {
+        chargeDir = DirectionToPlayer();
+        if (chargeDir == 0f)
+            chargeDir = spriteRenderer != null && spriteRenderer.flipX ? 1f : -1f;
+
+        charging = true;
+        chargeTime = 0f;
+        PlayWalk();
+    }
+
+    void HandleCharge()
+    {
+        PlayWalk();
+        rigidBody.linearVelocity = new Vector2(chargeDir * chargeSpeed, rigidBody.linearVelocity.y);
+        chargeTime += Time.deltaTime;
+
+        bool passedPlayer = chargeDir * (transform.position.x - player.transform.position.x) > 0.25f;
+        if (WallAhead(chargeDir) || passedPlayer || chargeTime >= maxChargeTime)
+            EndCharge();
+    }
+
+    void EndCharge()
+    {
+        charging = false;
+        chargesDone++;
+        recoverTimer = recoverTime;
+        StopHorizontal();
+    }
+
+    void StartStomp()
+    {
+        stomping = true;
+        PlayJump();
+        rigidBody.linearVelocity = new Vector2(DirectionToPlayer() * hopSpeed, jumpSpeed);
+        Sound.instance.Play(jumpSound);
+    }
+
+    void HandleStomp()
+    {
+        bool grounded = IsGrounded();
+        bool inAir = !grounded || rigidBody.linearVelocity.y > 0.1f;
+        if (inAir)
+        {
+            PlayJump();
+            return;
+        }
+
+        stomping = false;
+        chargesDone = 0;
+        recoverTimer = recoverTime;
+        StopHorizontal();
+        PlayWalk();
+    }
+
+    float DirectionToPlayer()
+    {
+        float delta = player.transform.position.x - transform.position.x;
+        if (Mathf.Abs(delta) < 0.05f)
+            return 0f;
+        return Mathf.Sign(delta);
+    }
+
+    void StopHorizontal()
+    {
+        rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
+    }
+
+    void PlayWalk()
+    {
+        if (animator == null)
+            return;
+        if (!animator.enabled)
+            animator.enabled = true;
+        if (!animator.GetCurrentAnimatorStateInfo(0).IsName("Walk"))
+            animator.Play("Walk");
+    }
+
+    void PlayJump()
+    {
+        if (animator != null && animator.enabled)
+            animator.enabled = false;
+        if (spriteRenderer != null && jumpSprite != null)
+            spriteRenderer.sprite = jumpSprite;
+    }
+
+    bool IsGrounded()
+    {
+        if (bodyCollider == null)
+            return false;
+
+        Bounds bounds = bodyCollider.bounds;
+        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y + 0.02f);
+        return Physics2D.Raycast(origin, Vector2.down, 0.08f, obstacleMask);
+    }
+
+    bool WallAhead(float direction)
+    {
+        if (bodyCollider == null)
+            return false;
+
+        Bounds bounds = bodyCollider.bounds;
+        float frontX = direction < 0f ? bounds.min.x + 0.02f : bounds.max.x - 0.02f;
+        Vector2 origin = new Vector2(frontX, bounds.center.y);
+        return Physics2D.Raycast(origin, Vector2.right * direction, 0.08f, obstacleMask);
+    }
+}

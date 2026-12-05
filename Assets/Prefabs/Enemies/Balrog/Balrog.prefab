@@ -12,10 +12,10 @@ GameObject:
   - component: {fileID: 640003}
   - component: {fileID: 640005}
   - component: {fileID: 640006}
-  - component: {fileID: 640007}
   - component: {fileID: 640008}
   - component: {fileID: 640009}
   - component: {fileID: 640010}
+  - component: {fileID: 838521896105857099}
   m_Layer: 11
   m_Name: Balrog
   m_TagString: Untagged
@@ -166,31 +166,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &640007
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 640001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c7a41e2b9d0f4c6a8e3b1f5d7a9c0e11, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  maxHealth: 20
-  experienceDropPrefab: {fileID: 510001, guid: 6f1d9c2a8b4e4d7c9a0e5b3f71c8d264, type: 3}
-  smallHeartPrefab: {fileID: 550001, guid: 7eb7bc1d1f5646c9b828d08ff3307fd1, type: 3}
-  bigHeartPrefab: {fileID: 560001, guid: 2dbbd25ce35a44b0864491d48336e639, type: 3}
-  deathSound: {fileID: 8300000, guid: 4318a7cdfd7ea424ab8207f9f5092f41, type: 3}
-  hitCaretTag: particle_enemyhit
-  sightDistance: 9
-  life: 20
-  jumpSpeed: 6
-  hopSpeed: 1.6
-  jumpSprite: {fileID: 21300006, guid: a3ebaa284d21a6c40ba80243e7461f83, type: 3}
-  jumpSound: {fileID: 8300000, guid: 53f2a9aa2910c474cbecef0b195004b1, type: 3}
-  flies: 0
 --- !u!114 &640008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -244,3 +219,27 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
+--- !u!114 &838521896105857099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 640001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 801d9d048f9794691967944bfd4e4410, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BalrogBehaviour
+  maxHealth: 5
+  experienceDropPrefab: {fileID: 0}
+  smallHeartPrefab: {fileID: 0}
+  bigHeartPrefab: {fileID: 0}
+  deathSound: {fileID: 0}
+  hitCaretTag: particle_enemyhit
+  sightDistance: 5
+  life: 60
+  jumpSpeed: 2
+  hopSpeed: 1
+  jumpSprite: {fileID: 21300006, guid: a3ebaa284d21a6c40ba80243e7461f83, type: 3}
+  jumpSound: {fileID: 0}
