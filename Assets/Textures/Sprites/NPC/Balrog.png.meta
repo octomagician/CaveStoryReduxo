@@ -462,6 +462,7 @@ TextureImporter:
       edges: []
       weights: []
     outline: []
+    customData: 
     physicsShape: []
     bones: []
     spriteID: 
@@ -476,6 +477,10 @@ TextureImporter:
     nameFileIdTable:
       Balrog_0: 21300000
       Balrog_1: 21300002
+      Balrog_10: 21300020
+      Balrog_11: 21300022
+      Balrog_12: 21300024
+      Balrog_13: 21300026
       Balrog_2: 21300004
       Balrog_3: 21300006
       Balrog_4: 21300008
@@ -484,10 +489,6 @@ TextureImporter:
       Balrog_7: 21300014
       Balrog_8: 21300016
       Balrog_9: 21300018
-      Balrog_10: 21300020
-      Balrog_11: 21300022
-      Balrog_12: 21300024
-      Balrog_13: 21300026
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

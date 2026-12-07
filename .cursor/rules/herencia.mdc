@@ -14,6 +14,7 @@ Entity : MonoBehaviour          salud
     ├── BatBehaviour           movimiento del murciélago
     │   └── BatBlackBehaviour  el mismo vuelo, y de lado a lado: el recorrido es un infinito
     ├── MannanBehaviour        quieto. Si ve al jugador, dispara MannanShot (BasuShot)
+    ├── BalrogBehaviour        tres embestidas y un pisotón. 2 s entre embestidas. Walk en la carrera, cuadro de salto en el brinco
     ├── FollowerBehaviour      mira al jugador y lo sigue. flies: si vuela, si no brinca. El prefab Critter usa esta clase con flies en falso
     │   ├── EggCritterBehaviour  flies no. Más vida, más vista y un salto más alto
     │   ├── BeetleBehaviour      flies sí. Si ve al jugador, animación Alert
@@ -30,6 +31,6 @@ Surface : MonoBehaviour, IHittable
 Gun : ScriptableObject
 ```
 
-El resto de los scripts cuelgan directo de `MonoBehaviour` y no tienen hijos: `ContactHazard`, `Controller2D`, `GunController`, `ObjectPoolManager`, `PoolableParticleSystem`, `PoolableAnimator`, `ExperienceDrop`, `HeartDrop`, `Sound`, `DamagePopup`, `Door`, `PlayerArrival`, `MapBackground`, `WeaponInventoryUI`, `TitleMenu`, `DialogueBox`, `LifeCapsule`, `TreasureChest`, `HeartComputer`, `SavePoint`. `SaveSlots` es estático, como `General`: tres archivos en PlayerPrefs. Cómo se añade un efecto está en la regla `sonidos`. La cámara no tiene script: es hija del jugador.
+El resto de los scripts cuelgan directo de `MonoBehaviour` y no tienen hijos: `ContactHazard`, `Controller2D`, `GunController`, `ObjectPoolManager`, `PoolableParticleSystem`, `PoolableAnimator`, `ExperienceDrop`, `HeartDrop`, `Sound`, `DamagePopup`, `Door`, `PlayerArrival`, `MapBackground`, `WeaponInventoryUI`, `TitleMenu`, `DialogueBox`, `LifeCapsule`, `KeyItem`, `TreasureChest`, `HeartComputer`, `SavePoint`. `SaveSlots` es estático, como `General`: tres archivos en PlayerPrefs. Cómo se añade un efecto está en la regla `sonidos`. La cámara no tiene script: es hija del jugador.
 
 `ContactHazard` no hereda de `Enemy`. También lo usa el tilemap `Hazards`. `IHittable` lo implementan `Enemy` y `Surface`.
