@@ -242,10 +242,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.030666666
-    y: 0.4698276
-    width: 0.42666668
-    height: 0.3448276
+    x: 0.1452684
+    y: 0.24275008
+    width: 0.44272274
+    height: 0.39100683
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -718,11 +718,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4313043022130892, guid: aa158a16c80a990459ced86395423056, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 6.57
+      value: 1.81
       objectReference: {fileID: 0}
     - target: {fileID: 4313043022130892, guid: aa158a16c80a990459ced86395423056, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.44
+      value: 5.55
       objectReference: {fileID: 0}
     - target: {fileID: 4313043022130892, guid: aa158a16c80a990459ced86395423056, type: 3}
       propertyPath: m_LocalPosition.z
@@ -875,7 +875,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Door
   sceneName: QuintaCueva
   spawnName: Spawn_From_BalrogFinal
-  open: 1
 --- !u!1 &940000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -7911,67 +7910,6 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
---- !u!1001 &1733207518
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 640001, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_Name
-      value: Balrog
-      objectReference: {fileID: 0}
-    - target: {fileID: 640002, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.91703963
-      objectReference: {fileID: 0}
-    - target: {fileID: 640002, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -1.1878309
-      objectReference: {fileID: 0}
-    - target: {fileID: 640002, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 640002, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 640002, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 640002, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 640002, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 640002, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 640002, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 640002, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 640007, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 640001, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1900733145}
-  m_SourcePrefab: {fileID: 100100000, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
 --- !u!1 &1819000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -8339,32 +8277,6 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
---- !u!1 &1900733136 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 640001, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
-  m_PrefabInstance: {fileID: 1733207518}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1900733145
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1900733136}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 801d9d048f9794691967944bfd4e4410, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BalrogBehaviour
-  maxHealth: 5
-  experienceDropPrefab: {fileID: 0}
-  smallHeartPrefab: {fileID: 0}
-  bigHeartPrefab: {fileID: 0}
-  deathSound: {fileID: 0}
-  hitCaretTag: particle_enemyhit
-  sightDistance: 5
-  jumpSprite: {fileID: 21300006, guid: a3ebaa284d21a6c40ba80243e7461f83, type: 3}
-  jumpSound: {fileID: 0}
 --- !u!1 &2091790369
 GameObject:
   m_ObjectHideFlags: 0
@@ -9133,4 +9045,3 @@ SceneRoots:
   - {fileID: 940000002}
   - {fileID: 1198065712}
   - {fileID: 1117576359}
-  - {fileID: 1733207518}
