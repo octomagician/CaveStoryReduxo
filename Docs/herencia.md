@@ -87,7 +87,7 @@ System.Object
         ├── MapBackground                   Assets/Scripts/World/MapBackground.cs
         │       repite la imagen de fondo de la cueva y la mueve a la mitad de la velocidad de la cámara.
         └── WeaponInventoryUI               Assets/Scripts/UI/WeaponInventoryUI.cs
-                fila de iconos de las armas (Gun.inventoryIcon) arriba a la izquierda. Vive en el prefab WeaponInventoryCanvas y se actualiza con GunController.OnGunChanged.
+                fila de iconos de las armas (Gun.inventoryIcon) encima de la imagen de vida. Vive en el prefab WeaponInventoryCanvas, junto al objeto hud, y se actualiza con GunController.OnGunChanged. El tamaño de cada icono sale del alto de esa imagen.
 ```
 
 `General` y `Direction` no declaran padre: en C# quedan bajo `System.Object`. `IHittable` no hereda de nada.

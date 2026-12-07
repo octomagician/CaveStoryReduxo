@@ -8,9 +8,11 @@ using UnityEngine.UI;
 public class WeaponInventoryUI : MonoBehaviour
 {
     public Transform container; // donde se crean los iconos
-    public float iconSize = 48f; // en píxeles del lienzo 320x240; el sprite original mide 16 (48 = 3 veces)
+    public float iconSize = 16f; // lo ajusta FitToHud al tamaño de la imagen de vida
     public float spacing = 2.25f; // espacio entre las armas no equipadas, en píxeles originales
     public float othersStartX = 53f; // dónde empieza la primera arma no equipada, en píxeles originales desde el borde del icono equipado
+    public RectTransform hud; // imagen de vida y experiencia; las armas se alinean a ella
+    public float hudNativeHeight = 44f; // alto del sprite hp_xp_ui, en píxeles del dibujo
 
     [Header("Balas (TextBox.png)")]
     public Sprite slashSprite; // TextBox_10: "/"
@@ -32,6 +34,8 @@ public class WeaponInventoryUI : MonoBehaviour
 
     void Start()
     {
+        FitToHud();
+
         guns = FindFirstObjectByType<GunController>();
         if (guns == null)
             return;
@@ -45,9 +49,33 @@ public class WeaponInventoryUI : MonoBehaviour
 
     void OnDestroy()
     {
-        if (guns != null)
-            guns.OnGunChanged -= Refresh;
-            guns.OnAmmoChanged -= Refresh;
+        if (guns == null)
+            return;
+
+        guns.OnGunChanged -= Refresh;
+        guns.OnAmmoChanged -= Refresh;
+    }
+
+    // un píxel del icono (16) ocupa lo mismo que un píxel del dibujo de vida
+    void FitToHud()
+    {
+        if (hud == null || hudNativeHeight <= 0f)
+            return;
+
+        float height = hud.rect.height > 0f ? hud.rect.height : hud.sizeDelta.y;
+        float width = hud.rect.width > 0f ? hud.rect.width : hud.sizeDelta.x;
+        if (height <= 0f)
+            return;
+
+        iconSize = 16f * (height / hudNativeHeight);
+
+        RectTransform weapons = (RectTransform)container;
+        if (weapons.parent != hud)
+            weapons.SetParent(hud, false);
+
+        weapons.anchorMin = weapons.anchorMax = new Vector2(0.5f, 0.5f);
+        weapons.pivot = new Vector2(0f, 1f);
+        weapons.anchoredPosition = new Vector2(-width * 0.5f, height * 0.5f + iconSize);
     }
 
     // un icono por cada arma que tiene el jugador
