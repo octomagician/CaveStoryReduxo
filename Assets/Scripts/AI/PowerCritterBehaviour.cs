@@ -21,14 +21,18 @@ public class PowerCritterBehaviour : FollowerBehaviour
     float groundGravity = 0.5f;
     Collider2D bodyCollider;
 
-    protected override void Awake()
+    protected virtual void ApplyStats()
     {
         life = 8;
         flies = false;
         sightDistance = 8f;
         hopSpeed = 2.5f;
         jumpSpeed = 7f;
+    }
 
+    protected override void Awake()
+    {
+        ApplyStats();
         maxHealth = life;
         base.Awake();
     }
