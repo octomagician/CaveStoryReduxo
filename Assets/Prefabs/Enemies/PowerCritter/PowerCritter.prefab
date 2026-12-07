@@ -38,7 +38,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-
 --- !u!61 &610003
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -77,15 +76,14 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
-    newSize: {x: 1, y: 1}
+    oldSize: {x: 1.5, y: 1.5}
+    newSize: {x: 1.5, y: 1.5}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
   m_Size: {x: 1.15, y: 1.15}
   m_EdgeRadius: 0
-
 --- !u!95 &610005
 Animator:
   serializedVersion: 7
@@ -108,7 +106,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
-
 --- !u!212 &610006
 SpriteRenderer:
   serializedVersion: 3
@@ -169,7 +166,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
-
 --- !u!114 &610007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -179,23 +175,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 610001}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c7a41e2b9d0f4c6a8e3b1f5d7a9c0e11, type: 3}
+  m_Script: {fileID: 11500000, guid: 4f8c2a1e9b7d4c6a8e0f3b5d7c1a9e24, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 8
+  maxHealth: 16
   experienceDropPrefab: {fileID: 510001, guid: 6f1d9c2a8b4e4d7c9a0e5b3f71c8d264, type: 3}
   smallHeartPrefab: {fileID: 550001, guid: 7eb7bc1d1f5646c9b828d08ff3307fd1, type: 3}
   bigHeartPrefab: {fileID: 560001, guid: 2dbbd25ce35a44b0864491d48336e639, type: 3}
   deathSound: {fileID: 8300000, guid: 4318a7cdfd7ea424ab8207f9f5092f41, type: 3}
   hitCaretTag: particle_enemyhit
   sightDistance: 8
-  life: 8
+  life: 16
   jumpSpeed: 7
   hopSpeed: 2.5
   jumpSprite: {fileID: 21300004, guid: 80e11c3b4e7ab264aa7941fdb72907fd, type: 3}
   jumpSound: {fileID: 8300000, guid: 53f2a9aa2910c474cbecef0b195004b1, type: 3}
   flies: 0
-
+  flyTime: 1
+  waitTime: 2
 --- !u!114 &610008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -209,7 +206,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   damageOnHit: 3
-
 --- !u!114 &610009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -223,7 +219,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   surfaceHitParticlesTag: particle_blood
-
 --- !u!50 &610010
 Rigidbody2D:
   serializedVersion: 5

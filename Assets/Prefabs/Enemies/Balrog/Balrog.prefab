@@ -241,5 +241,9 @@ MonoBehaviour:
   life: 60
   jumpSpeed: 2
   hopSpeed: 1
+  chargeSpeed: 5
   jumpSprite: {fileID: 21300006, guid: a3ebaa284d21a6c40ba80243e7461f83, type: 3}
   jumpSound: {fileID: 0}
+  shotPrefab: {fileID: 0}
+  shotSpeed: 5
+  shotCooldown: 1.5
