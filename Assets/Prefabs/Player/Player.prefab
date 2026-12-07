@@ -115,6 +115,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 096ceb16c565a3440b10ed24f5e6fe08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  maxHealth: 6
   maxJumpHeight: 3
   minJumpHeight: 1.5
   timeToJumpApex: 0.4

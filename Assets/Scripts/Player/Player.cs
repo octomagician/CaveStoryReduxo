@@ -47,6 +47,9 @@ public class Player : Entity {
 
 		if(!invincible) {
             SubtractHealth(damage);
+            GunController guns = GetComponentInChildren<GunController>();
+            if (guns != null)
+                guns.LoseExperience(damage * 3);
 			SetVelocity(Vector2.up * 8.0f);
 			StartCoroutine(SetInvincible());
 		}

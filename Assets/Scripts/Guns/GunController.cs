@@ -10,6 +10,7 @@ public class GunController : MonoBehaviour {
     public int EquippedGunID => equippedGunID;
     public event System.Action OnAmmoChanged; // cambió la munición de alguna arma (el HUD se actualiza)
     public event System.Action<int, int> OnLevelUp; // (índice del arma, nuevo nivel)
+    public event System.Action OnExperienceChanged; // cambió la experiencia del arma equipada
 
     private List<int> levels = new List<int>(); // nivel de cada arma, mismo orden que gunsOwned
     private List<int> xp = new List<int>(); // xp actual de cada arma
@@ -432,6 +433,21 @@ public class GunController : MonoBehaviour {
 
         string progress = levels[i] >= Gun.MaxLevel && xp[i] >= GetXpToNext(i) ? "MAX" : $"{xp[i]}/{GetXpToNext(i)}";
         Debug.Log($"[XP] +{amount} a {gunsOwned[i].name}: nivel {levels[i]}, xp {progress}");
+        OnExperienceChanged?.Invoke();
+    }
+
+    // Un golpe resta el triple del daño a la experiencia del arma equipada. No baja de nivel ni de cero.
+    public void LoseExperience(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        EnsureProgress();
+        int i = equippedGunID;
+        int before = xp[i];
+        xp[i] = Mathf.Max(0, xp[i] - amount);
+        if (xp[i] != before)
+            OnExperienceChanged?.Invoke();
     }
 
 }
