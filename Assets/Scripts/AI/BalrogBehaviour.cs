@@ -14,8 +14,8 @@ public class BalrogBehaviour : Enemy
     public AudioClip jumpSound;
 
     const int chargesPerCycle = 3;
-    const float recoverTime = 0.3f;
-    const float maxChargeTime = 1.2f;
+    const float recoverTime = 1;
+    const float maxChargeTime = 3;
 
     Collider2D bodyCollider;
     int chargesDone;
@@ -39,6 +39,8 @@ public class BalrogBehaviour : Enemy
         rigidBody = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         bodyCollider = GetComponent<Collider2D>();
+
+        sightDistance = 15f;
     }
 
     protected virtual void Update()
