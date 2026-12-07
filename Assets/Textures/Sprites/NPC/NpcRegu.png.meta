@@ -230,7 +230,7 @@ TextureImporter:
         width: 14
         height: 14
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -239,6 +239,72 @@ TextureImporter:
       bones: []
       spriteID: f0aa9cf12ed05d344b56a5eda7ce5f71
       internalID: 2054214335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Toroko_5
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 144
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ceb92d9cc9cd3d4690cf385589389eb
+      internalID: -1167563940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Toroko_6
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 144
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 425c7690906856c48b8768ef5bfb863a
+      internalID: -729904584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Toroko_7
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 145
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcc3f16cd2a97c94d90553a70f9647fe
+      internalID: -931917365
       vertices: []
       indices: 
       edges: []
@@ -261,6 +327,9 @@ TextureImporter:
       Bubble_2: -703795325
       Toroko_1: -671724950
       Toroko_2: 2054214335
+      Toroko_5: -1167563940
+      Toroko_6: -729904584
+      Toroko_7: -931917365
       Toroko_Bubble_1: -1737422594
       Toroko_Bubble_2: -820934338
   mipmapLimitGroupName: 
