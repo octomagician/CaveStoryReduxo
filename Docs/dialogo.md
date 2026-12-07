@@ -21,6 +21,7 @@ Mientras el cuadro está abierto, `DialogueBox.IsOpen` es cierto. `Player` y `Gu
 | Objeto | Frases | Al cerrar |
 |---|---|---|
 | `LifeCapsule` | las dos cadenas de su componente | sube la vida máxima y se destruye |
+| `KeyItem` | `obtained a Key.` | suena `pickupSound` al abrir y, al cerrar, la llave se destruye. El guardado no está |
 | `TreasureChest` | `opened the treatuse chest.` y después `Obtained the ` más `itemName` | el cofre se queda en `CofreAbierto` (el dibujo abierto, sin el rosa de fondo). En la segunda frase muestra `itemSprite` en `objeto` |
 | `HeartComputer` | `life refilled` | la vida actual vuelve al máximo. La computadora se queda y se puede usar otra vez |
 | `SavePoint` | `Do you want to save`, con `yes` y `no` | `yes` sobreescribe el archivo elegido (escena, lugar, vida, armas y lo recogido), muestra `Game Saved.` y el salto siguiente cierra. `no` cierra. El disquete se queda |
