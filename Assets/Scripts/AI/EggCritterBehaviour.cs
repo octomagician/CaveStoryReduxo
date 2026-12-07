@@ -1,10 +1,11 @@
 using UnityEngine;
 
-public class EggCritterBehaviour : CritterBehaviour
+public class EggCritterBehaviour : FollowerBehaviour
 {
     protected override void Awake()
     {
         life = 4;
+        flies = false;
         sightDistance = 10f;
         jumpSpeed = 10f;
 

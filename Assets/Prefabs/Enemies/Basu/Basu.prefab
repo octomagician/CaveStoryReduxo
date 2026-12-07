@@ -227,14 +227,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 4
   experienceDropPrefab: {fileID: 510001, guid: 6f1d9c2a8b4e4d7c9a0e5b3f71c8d264, type: 3}
+  smallHeartPrefab: {fileID: 550001, guid: 7eb7bc1d1f5646c9b828d08ff3307fd1, type: 3}
+  bigHeartPrefab: {fileID: 560001, guid: 2dbbd25ce35a44b0864491d48336e639, type: 3}
   deathSound: {fileID: 8300000, guid: 4318a7cdfd7ea424ab8207f9f5092f41, type: 3}
   hitCaretTag: particle_enemyhit
   sightDistance: 6
-  moveSpeed: 2
+  life: 4
+  hopSpeed: 2
+  flies: 1
   shotPrefab: {fileID: 491001, guid: c929a4daa6fc490e8c6a5c36a73ff3f6, type: 3}
   shotSpeed: 5
   chargeTime: 0.45
   shotCooldown: 1.5
+  attackDistance: 3.5
 --- !u!114 &490008
 MonoBehaviour:
   m_ObjectHideFlags: 0

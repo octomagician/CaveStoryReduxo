@@ -34,11 +34,22 @@ public class GunController : MonoBehaviour {
         player = Player.instance;
         gunRenderer = GetComponentInChildren<SpriteRenderer>();
         gunTransform = gunRenderer.transform;
-        InitGun();
+        if (!SaveSlots.Watch(this))
+            InitGun();
+    }
+
+    void OnDestroy()
+    {
+        SaveSlots.RememberGuns(this);
     }
 
     private void Update()
     {
+        SaveSlots.Unwatch(this);
+
+        if (DialogueBox.IsOpen)
+            return;
+
         SwitchingWeapons();
         PointInDirectionOfPlayer();
         Shooting();
@@ -319,7 +330,7 @@ public class GunController : MonoBehaviour {
 
     // balas máximas del arma.
     // FUTURO (aún NO configurado): sumar aquí 'cápsulas de vida recogidas * ammoPerCapsule' (5 por cápsula).
-    // Hoy no hay conteo de cápsulas (CapsulaCorazon no tiene script), así que solo cuenta la base.
+    // LifeCapsule todavía no lleva esta cuenta, así que solo entra la base.
     public int GetMaxAmmo(int gunIndex)
     {
         return gunsOwned[gunIndex].baseMaxAmmo;
@@ -352,6 +363,39 @@ public class GunController : MonoBehaviour {
 
             AddAmmo(i, GetMaxAmmo(i) / gun.ammoRechargeSeconds * Time.deltaTime);
         }
+    }
+
+    public void CaptureProgress(out int equipped, out int[] levelsOut, out int[] xpOut, out float[] ammoOut)
+    {
+        EnsureProgress();
+        equipped = equippedGunID;
+        levelsOut = levels.ToArray();
+        xpOut = xp.ToArray();
+        ammoOut = ammo.ToArray();
+    }
+
+    // Al continuar, niveles, experiencia y balas reemplazan los del prefab.
+    public bool ApplyProgress(int equipped, int[] levelsIn, int[] xpIn, float[] ammoIn)
+    {
+        if (gunsOwned == null || gunsOwned.Count == 0 || levelsIn == null || levelsIn.Length == 0)
+            return false;
+
+        EnsureProgress();
+        int count = gunsOwned.Count;
+        for (int i = 0; i < count; i++)
+        {
+            if (i < levelsIn.Length)
+                levels[i] = Mathf.Max(1, levelsIn[i]);
+            if (xpIn != null && i < xpIn.Length)
+                xp[i] = Mathf.Max(0, xpIn[i]);
+            if (ammoIn != null && i < ammoIn.Length)
+                ammo[i] = Mathf.Max(0f, ammoIn[i]);
+        }
+
+        equippedGunID = Mathf.Clamp(equipped, 0, count - 1);
+        InitGun();
+        OnAmmoChanged?.Invoke();
+        return true;
     }
 
     public int GetLevel(int gunIndex) { EnsureProgress(); return levels[gunIndex]; }

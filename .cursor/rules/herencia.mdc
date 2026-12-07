@@ -10,15 +10,18 @@ Antes de reconstruir padres, interfaces o quién hace daño, lee `Docs/herencia.
 ```
 Entity : MonoBehaviour          salud
 ├── Player
-└── Enemy : IHittable           recibe balas y suelta tres círculos en el sprite; Die reproduce deathSound, suelta experiencia y hace SetActive(false). SeesPlayer y sightDistance viven aquí
+└── Enemy : IHittable           recibe balas y suelta tres círculos en el sprite; Die reproduce deathSound, suelta experiencia, a veces un corazón, y hace SetActive(false). SeesPlayer y sightDistance viven aquí
     ├── BatBehaviour           movimiento del murciélago
-    ├── CritterBehaviour       salta en el sitio al ver al jugador y reproduce jumpSound
-    │   └── EggCritterBehaviour
-    └── WalkerBehaviour        velocidad y vuelta al topar con un muro
-        ├── BastlBehaviour
-        ├── BehemothBehaviour  a 3; si ve al jugador, pasa a los cuadros rojos y corre más
-        ├── BeetleBehaviour    si ve al jugador, animación Alert
-        └── BasuBehaviour      vuela; si ve al jugador, carga y dispara BasuShot
+    │   └── BatBlackBehaviour  el mismo vuelo, y de lado a lado: el recorrido es un infinito
+    ├── MannanBehaviour        quieto. Si ve al jugador, dispara MannanShot (BasuShot)
+    ├── FollowerBehaviour      mira al jugador y lo sigue. flies: si vuela, si no brinca. El prefab Critter usa esta clase con flies en falso
+    │   ├── EggCritterBehaviour  flies no. Más vida, más vista y un salto más alto
+    │   ├── BeetleBehaviour      flies sí. Si ve al jugador, animación Alert
+    │   └── BasuBehaviour        flies sí. Se queda a attackDistance y dispara BasuShot
+    └── WalkerBehaviour        velocidad y vuelta al topar con un muro. No voltea el sprite
+        └── WalkGazeBehaviour   la mirada sigue la caminata y solo cambia al dar la vuelta
+            ├── BastlBehaviour
+            └── BehemothBehaviour  a 3; si ve al jugador, pasa a los cuadros rojos y corre más
 
 Projectile : MonoBehaviour
 └── Missile
@@ -27,6 +30,6 @@ Surface : MonoBehaviour, IHittable
 Gun : ScriptableObject
 ```
 
-El resto de los scripts cuelgan directo de `MonoBehaviour` y no tienen hijos: `ContactHazard`, `Controller2D`, `GunController`, `ObjectPoolManager`, `PoolableParticleSystem`, `PoolableAnimator`, `ExperienceDrop`, `Sound`, `DamagePopup`, `Door`, `PlayerArrival`, `MapBackground`, `WeaponInventoryUI`. Cómo se añade un efecto está en la regla `sonidos`. La cámara no tiene script: es hija del jugador.
+El resto de los scripts cuelgan directo de `MonoBehaviour` y no tienen hijos: `ContactHazard`, `Controller2D`, `GunController`, `ObjectPoolManager`, `PoolableParticleSystem`, `PoolableAnimator`, `ExperienceDrop`, `HeartDrop`, `Sound`, `DamagePopup`, `Door`, `PlayerArrival`, `MapBackground`, `WeaponInventoryUI`, `TitleMenu`, `DialogueBox`, `LifeCapsule`, `TreasureChest`, `HeartComputer`, `SavePoint`. `SaveSlots` es estático, como `General`: tres archivos en PlayerPrefs. Cómo se añade un efecto está en la regla `sonidos`. La cámara no tiene script: es hija del jugador.
 
 `ContactHazard` no hereda de `Enemy`. También lo usa el tilemap `Hazards`. `IHittable` lo implementan `Enemy` y `Surface`.

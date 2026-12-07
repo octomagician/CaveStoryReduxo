@@ -180,10 +180,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 2
   experienceDropPrefab: {fileID: 510001, guid: 6f1d9c2a8b4e4d7c9a0e5b3f71c8d264, type: 3}
+  smallHeartPrefab: {fileID: 550001, guid: 7eb7bc1d1f5646c9b828d08ff3307fd1, type: 3}
+  bigHeartPrefab: {fileID: 560001, guid: 2dbbd25ce35a44b0864491d48336e639, type: 3}
   deathSound: {fileID: 8300000, guid: 4318a7cdfd7ea424ab8207f9f5092f41, type: 3}
   hitCaretTag: particle_enemyhit
+  sightDistance: 10
+  life: 2
+  jumpSpeed: 4
+  hopSpeed: 2
   jumpSprite: {fileID: 21300004, guid: e384330cbe994339a70f45dae83893a8, type: 3}
   jumpSound: {fileID: 8300000, guid: 53f2a9aa2910c474cbecef0b195004b1, type: 3}
+  flies: 0
 --- !u!114 &420007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -236,4 +243,4 @@ Rigidbody2D:
   m_Interpolate: 1
   m_SleepingMode: 1
   m_CollisionDetection: 1
-  m_Constraints: 5
+  m_Constraints: 4

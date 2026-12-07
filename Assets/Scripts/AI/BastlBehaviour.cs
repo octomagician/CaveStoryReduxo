@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class BastlBehaviour : WalkerBehaviour
+public class BastlBehaviour : WalkGazeBehaviour
 {
     int life = 2;
 

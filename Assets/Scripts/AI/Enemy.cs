@@ -4,6 +4,8 @@ public class Enemy : Entity, IHittable
 {
     private int experience = 1;
     public GameObject experienceDropPrefab;
+    public GameObject smallHeartPrefab; // CorazonVida, cura 1
+    public GameObject bigHeartPrefab; // Corazones, cura 3
     public AudioClip deathSound;
     public string hitCaretTag = "particle_enemyhit";
     public float sightDistance = 5f;
@@ -68,7 +70,25 @@ public class Enemy : Entity, IHittable
         Sound.instance.Play(deathSound);
         base.Die();
         DropExperience();
+        DropHeart();
         gameObject.SetActive(false); // desactiva al enemigo
+    }
+
+    // 1 de cada 7 suelta CorazonVida. Si faltan más de 1 de vida, además 1 de cada 5 suelta Corazones.
+    void DropHeart()
+    {
+        if (player == null)
+            player = Player.instance;
+
+        if (smallHeartPrefab != null && Random.Range(0, 7) == 0)
+            Instantiate(smallHeartPrefab, transform.position, Quaternion.identity);
+
+        if (bigHeartPrefab == null || player == null)
+            return;
+
+        int missing = player.maxHealth - player.Health;
+        if (missing > 1 && Random.Range(0, 5) == 0)
+            Instantiate(bigHeartPrefab, transform.position, Quaternion.identity);
     }
 
     void DropExperience()
