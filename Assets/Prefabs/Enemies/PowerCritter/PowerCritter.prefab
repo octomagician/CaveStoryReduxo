@@ -179,7 +179,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 610001}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c7a41e2b9d0f4c6a8e3b1f5d7a9c0e11, type: 3}
+  m_Script: {fileID: 11500000, guid: 4f8c2a1e9b7d4c6a8e0f3b5d7c1a9e24, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth: 8
@@ -195,6 +195,8 @@ MonoBehaviour:
   jumpSprite: {fileID: 21300004, guid: 80e11c3b4e7ab264aa7941fdb72907fd, type: 3}
   jumpSound: {fileID: 8300000, guid: 53f2a9aa2910c474cbecef0b195004b1, type: 3}
   flies: 0
+  flyTime: 3
+  waitTime: 3
 
 --- !u!114 &610008
 MonoBehaviour:

@@ -14,11 +14,12 @@ Entity : MonoBehaviour          salud
     ├── BatBehaviour           movimiento del murciélago
     │   └── BatBlackBehaviour  el mismo vuelo, y de lado a lado: el recorrido es un infinito
     ├── MannanBehaviour        quieto. Si ve al jugador, dispara MannanShot (BasuShot)
-    ├── BalrogBehaviour        tres embestidas y un pisotón. 2 s entre embestidas. Walk en la carrera, cuadro de salto en el brinco
+    ├── BalrogBehaviour        tres embestidas y un pisotón. 2 s entre embestidas. Al caer, tiembla la cámara. Walk en la carrera, cuadro de salto en el brinco
     ├── FollowerBehaviour      mira al jugador y lo sigue. flies: si vuela, si no brinca. El prefab Critter usa esta clase con flies en falso
     │   ├── EggCritterBehaviour  flies no. Más vida, más vista y un salto más alto
     │   ├── BeetleBehaviour      flies sí. Si ve al jugador, animación Alert
-    │   └── BasuBehaviour        flies sí. Se queda a attackDistance y dispara BasuShot
+    │   ├── BasuBehaviour        flies sí. Se queda a attackDistance y dispara BasuShot
+    │   └── PowerCritterBehaviour idle hasta ver al jugador. jump, luego fly 3 s hacia él, cae, espera 3 s y repite
     └── WalkerBehaviour        velocidad y vuelta al topar con un muro. No voltea el sprite
         └── WalkGazeBehaviour   la mirada sigue la caminata y solo cambia al dar la vuelta
             ├── BastlBehaviour
