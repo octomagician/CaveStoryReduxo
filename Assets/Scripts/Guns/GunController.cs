@@ -395,6 +395,20 @@ public class GunController : MonoBehaviour {
 
     public int GetAmmo(int gunIndex) { EnsureProgress(); return Mathf.FloorToInt(ammo[gunIndex]); }
 
+    public int IndexOf(string gunName)
+    {
+        if (gunsOwned == null || string.IsNullOrEmpty(gunName))
+            return -1;
+
+        for (int i = 0; i < gunsOwned.Count; i++)
+        {
+            if (gunsOwned[i] != null && gunsOwned[i].name == gunName)
+                return i;
+        }
+
+        return -1;
+    }
+
     // balas máximas del arma.
     // FUTURO (aún NO configurado): sumar aquí 'cápsulas de vida recogidas * ammoPerCapsule' (5 por cápsula).
     // LifeCapsule todavía no lleva esta cuenta, así que solo entra la base.
@@ -403,7 +417,6 @@ public class GunController : MonoBehaviour {
         return gunsOwned[gunIndex].baseMaxAmmo;
     }
 
-    // para cuando exista la recogida de munición (prefab MunicionMisil, todavía sin script)
     public void AddAmmo(int gunIndex, float amount)
     {
         EnsureProgress();

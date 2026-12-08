@@ -4,6 +4,7 @@ using UnityEngine;
 
 // Escena Titulo. El canvas, los textos y la manita ya están en la escena.
 // Primero «continue» o «new game». Después file 1, file 2 o file 3.
+// Un archivo usado muestra la hora del guardado, la vida y las armas.
 // El salto confirma. Arriba y abajo mueven la manita.
 public class TitleMenu : MonoBehaviour
 {
@@ -32,6 +33,10 @@ public class TitleMenu : MonoBehaviour
 
     static readonly Color EnabledColor = Color.white;
     static readonly Color DisabledColor = new Color(0.45f, 0.45f, 0.45f);
+    const float FileLeft = -220f;
+    const float FileTop = 100f;
+    const float FileStep = 64f;
+    const float BackY = -100f;
 
     readonly List<Row> rows = new List<Row>();
     Page page;
@@ -114,18 +119,49 @@ public class TitleMenu : MonoBehaviour
         {
             SaveSlots.SlotInfo info = SaveSlots.Describe(i);
             bool enabled = pickingNew || info.used;
-            string state = info.used ? info.scene : "empty";
-            fileLabels[i].text = "file " + (i + 1) + "  -  " + state;
+            fileLabels[i].text = FileText(i, info);
+            FitFileLabel(fileLabels[i], i);
             SetActive(fileLabels[i], true);
             rows.Add(new Row { label = fileLabels[i], enabled = enabled, slot = i });
             if (enabled && first < 0)
                 first = rows.Count - 1;
         }
 
+        if (backLabel != null)
+            backLabel.rectTransform.anchoredPosition = new Vector2(FileLeft, BackY);
         rows.Add(new Row { label = backLabel, enabled = true, back = true });
         Paint();
         index = first >= 0 ? first : rows.Count - 1;
         PlaceHand();
+    }
+
+    // La hora y la vida en la primera línea; las armas en la segunda. El cuerpo de 32 no cabe.
+    static string FileText(int index, SaveSlots.SlotInfo info)
+    {
+        string title = "file " + (index + 1);
+        if (!info.used)
+            return title + "  -  empty";
+
+        string line = title + "  -  ";
+        if (!string.IsNullOrEmpty(info.savedAt))
+            line += info.savedAt + "   ";
+        int max = info.maxHealth > 0 ? info.maxHealth : info.health;
+        line += "HP " + info.health + "/" + max;
+        if (!string.IsNullOrEmpty(info.weapons))
+            line += "\n" + info.weapons;
+        return line;
+    }
+
+    static void FitFileLabel(TextMeshProUGUI label, int row)
+    {
+        if (label == null)
+            return;
+
+        RectTransform rect = label.rectTransform;
+        rect.anchoredPosition = new Vector2(FileLeft, FileTop - row * FileStep);
+        rect.sizeDelta = new Vector2(700f, 56f);
+        label.fontSize = 20f;
+        label.textWrappingMode = TextWrappingModes.Normal;
     }
 
     void Paint()

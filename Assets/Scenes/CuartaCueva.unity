@@ -242,10 +242,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
+    x: 0.23529412
+    y: 0.11312849
+    width: 0.4278075
+    height: 0.3351955
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -29990,6 +29990,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 520006, guid: 86df0720e35f4449bb85604ff8fb5692, type: 3}
+      propertyPath: grantGun
+      value: 
+      objectReference: {fileID: 11400000, guid: 3bdf596d081e4a499790fcb94224cb61, type: 2}
+    - target: {fileID: 520006, guid: 86df0720e35f4449bb85604ff8fb5692, type: 3}
       propertyPath: itemName
       value: Bubbler
       objectReference: {fileID: 0}
@@ -29997,10 +30001,6 @@ PrefabInstance:
       propertyPath: itemSprite
       value: 
       objectReference: {fileID: 21300014, guid: 7c68bfc65e9af4a4e8862ce7ad617f5b, type: 3}
-    - target: {fileID: 520006, guid: 86df0720e35f4449bb85604ff8fb5692, type: 3}
-      propertyPath: grantGun
-      value: 
-      objectReference: {fileID: 11400000, guid: 3bdf596d081e4a499790fcb94224cb61, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

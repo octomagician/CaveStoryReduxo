@@ -15,6 +15,10 @@ public class FollowerBehaviour : Enemy
     public AudioClip jumpSound;
     public bool flies;
 
+    // Si es mayor que cero, espera ese tiempo en el suelo entre un salto y el siguiente.
+    protected float hopWait;
+    float hopTimer;
+
     // Si es mayor que cero, el vuelo no entra en ese radio. Basu lo usa para disparar.
     protected float keepDistance;
 
@@ -75,13 +79,22 @@ public class FollowerBehaviour : Enemy
 
         if (grounded && rigidBody.linearVelocity.y <= 0.05f && SeesPlayer())
         {
-            float direction = Mathf.Sign(player.transform.position.x - transform.position.x);
-            if (Mathf.Abs(player.transform.position.x - transform.position.x) < 0.05f)
-                direction = 0f;
+            if (hopTimer > 0f)
+            {
+                hopTimer -= Time.deltaTime;
+                rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
+            }
+            else
+            {
+                float direction = Mathf.Sign(player.transform.position.x - transform.position.x);
+                if (Mathf.Abs(player.transform.position.x - transform.position.x) < 0.05f)
+                    direction = 0f;
 
-            rigidBody.linearVelocity = new Vector2(direction * hopSpeed, jumpSpeed);
-            Sound.instance.Play(jumpSound);
-            inAir = true;
+                rigidBody.linearVelocity = new Vector2(direction * hopSpeed, jumpSpeed);
+                Sound.instance.Play(jumpSound);
+                inAir = true;
+                hopTimer = hopWait;
+            }
         }
         else if (!inAir)
         {

@@ -12500,7 +12500,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 838521896105857099, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
       propertyPath: life
-      value: 120
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 838521896105857099, guid: 1b8d4e6a0c2f4a7b9d3e5f1a6c8b0d22, type: 3}
       propertyPath: shotPrefab

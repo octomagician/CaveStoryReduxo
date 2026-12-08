@@ -1,10 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Tres archivos en PlayerPrefs. El título elige cuál se juega.
-// El disquete sobreescribe ese archivo: escena, lugar, vida, armas, lo recogido y VisitedSeptima.
+// El disquete sobreescribe ese archivo: escena, lugar, vida, armas, lo recogido, la hora y VisitedSeptima.
 // La partida en curso vive en memoria para cruzar puertas. PlayerPrefs solo cambia al guardar.
 // Las armas de cofre viven en file.N.weapons. Sin ese nombre, GunController no las equipa.
 // VisitedSeptima pasa a true la primera vez que carga SeptimaCueva.
@@ -39,14 +40,39 @@ public static class SaveSlots
     {
         public bool used;
         public string scene;
+        public int health;
+        public int maxHealth;
+        public string savedAt;
+        public string weapons;
     }
+
+    static readonly string[] WeaponOrder =
+    {
+        "Polar Star",
+        "Missile Launcher",
+        "Fireball",
+        "Bubbler",
+        "Machine Gun",
+        "Nemesis",
+        "Snake"
+    };
 
     public static SlotInfo Describe(int slot)
     {
         MigrateLegacy();
         string scene = PlayerPrefs.GetString(Key(slot, "scene"), "");
         bool used = PlayerPrefs.GetInt(Key(slot, "used"), 0) == 1 && !string.IsNullOrEmpty(scene);
-        return new SlotInfo { used = used, scene = scene };
+        int health = PlayerPrefs.GetInt(Key(slot, "health"), 1);
+        int maxHealth = PlayerPrefs.GetInt(Key(slot, "maxHealth"), health);
+        return new SlotInfo
+        {
+            used = used,
+            scene = scene,
+            health = health,
+            maxHealth = maxHealth,
+            savedAt = FormatSavedAt(PlayerPrefs.GetString(Key(slot, "savedAt"), "")),
+            weapons = used ? WeaponSummary(slot) : ""
+        };
     }
 
     public static bool AnyUsed()
@@ -282,6 +308,7 @@ public static class SaveSlots
 
         PlayerPrefs.SetString(Key(slot, "taken"), JoinTaken());
         PlayerPrefs.SetString(Key(slot, "weapons"), JoinWeapons());
+        PlayerPrefs.SetString(Key(slot, "savedAt"), DateTime.Now.ToString("o", CultureInfo.InvariantCulture));
         PlayerPrefs.SetInt(Key(slot, "septima"), VisitedSeptima ? 1 : 0);
         PlayerPrefs.Save();
     }
@@ -316,15 +343,84 @@ public static class SaveSlots
 
     static void LoadWeapons(int slot)
     {
-        weapons.Clear();
-        AddNames(weapons, PlayerPrefs.GetString(Key(slot, "weapons"), ""));
-        // Un archivo anterior ya abrió el cofre, pero no tenía la lista de armas.
-        if (taken.Contains("SegundaCueva:Cofre"))
-            weapons.Add("Missile Launcher");
-        if (taken.Contains("SextaCueva:Cofre"))
-            weapons.Add("Fireball");
-        if (taken.Contains("CuartaCueva:Cofre"))
-            weapons.Add("Bubbler");
+        ReadWeapons(slot, weapons);
+    }
+
+    // La lista guardada, más el cofre que un archivo viejo ya abrió sin anotar el arma.
+    static void ReadWeapons(int slot, HashSet<string> set)
+    {
+        set.Clear();
+        AddNames(set, PlayerPrefs.GetString(Key(slot, "weapons"), ""));
+        string takenText = PlayerPrefs.GetString(Key(slot, "taken"), "");
+        if (TakenHas(takenText, "SegundaCueva:Cofre"))
+            set.Add("Missile Launcher");
+        if (TakenHas(takenText, "SextaCueva:Cofre"))
+            set.Add("Fireball");
+        if (TakenHas(takenText, "CuartaCueva:Cofre"))
+            set.Add("Bubbler");
+    }
+
+    static bool TakenHas(string takenText, string id)
+    {
+        if (string.IsNullOrEmpty(takenText))
+            return false;
+
+        string[] ids = takenText.Split('\n');
+        for (int i = 0; i < ids.Length; i++)
+        {
+            if (ids[i] == id)
+                return true;
+        }
+
+        return false;
+    }
+
+    static string WeaponSummary(int slot)
+    {
+        HashSet<string> names = new HashSet<string>();
+        ReadWeapons(slot, names);
+        names.Add("Polar Star");
+        return FormatWeapons(names);
+    }
+
+    static string FormatWeapons(HashSet<string> names)
+    {
+        string text = "";
+        for (int i = 0; i < WeaponOrder.Length; i++)
+        {
+            if (names.Contains(WeaponOrder[i]))
+                AppendWeapon(ref text, WeaponOrder[i]);
+        }
+
+        List<string> extras = new List<string>();
+        foreach (string name in names)
+        {
+            if (Array.IndexOf(WeaponOrder, name) < 0)
+                extras.Add(name);
+        }
+
+        extras.Sort(StringComparer.Ordinal);
+        for (int i = 0; i < extras.Count; i++)
+            AppendWeapon(ref text, extras[i]);
+        return text;
+    }
+
+    static void AppendWeapon(ref string text, string name)
+    {
+        if (text.Length > 0)
+            text += ", ";
+        text += name;
+    }
+
+    static string FormatSavedAt(string raw)
+    {
+        if (string.IsNullOrEmpty(raw))
+            return "";
+
+        if (!DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime when))
+            return "";
+
+        return when.ToString("dd/MM/yy HH:mm", CultureInfo.InvariantCulture);
     }
 
     static void AddNames(HashSet<string> set, string text)

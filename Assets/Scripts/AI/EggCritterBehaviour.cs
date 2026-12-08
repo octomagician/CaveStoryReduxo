@@ -8,6 +8,7 @@ public class EggCritterBehaviour : FollowerBehaviour
         flies = false;
         sightDistance = 10f;
         jumpSpeed = 10f;
+        hopWait = 1.5f;
 
         maxHealth = life;
         base.Awake();
