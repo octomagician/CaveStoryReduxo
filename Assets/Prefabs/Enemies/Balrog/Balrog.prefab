@@ -231,14 +231,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 801d9d048f9794691967944bfd4e4410, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BalrogBehaviour
-  maxHealth: 5
+  maxHealth: 30
   experienceDropPrefab: {fileID: 0}
   smallHeartPrefab: {fileID: 0}
   bigHeartPrefab: {fileID: 0}
+  missileAmmoPrefab: {fileID: 580001, guid: 74a436ce1a774b5689f8a69c165e9e2b, type: 3}
   deathSound: {fileID: 0}
   hitCaretTag: particle_enemyhit
   sightDistance: 5
-  life: 60
+  life: 30
   jumpSpeed: 2
   hopSpeed: 1
   chargeSpeed: 5

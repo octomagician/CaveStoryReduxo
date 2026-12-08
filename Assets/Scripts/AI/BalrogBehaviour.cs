@@ -6,7 +6,7 @@ public class BalrogBehaviour : Enemy
     protected Rigidbody2D rigidBody;
     protected Animator animator;
 
-    public int life = 60;
+    public int life = 30;
     public float jumpSpeed = 3f;
     public float hopSpeed = 1f;
     public float chargeSpeed = 5f;

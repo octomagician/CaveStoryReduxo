@@ -8,6 +8,7 @@ public class Gun : ScriptableObject {
     public new string name = "NAME";
     [TextArea(3,5)]
     public string description = "DESCRIPTION";
+    public bool unlockedByChest; // no se usa hasta que el cofre de su cueva la entregue
 
     public Sprite sprite;
     // sprites ya orientados para armas que no se giran (bola de fuego); si están vacíos se usa 'sprite' girado

@@ -242,10 +242,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.16666667
-    y: 0
-    width: 0.6666667
-    height: 1.0002605
+    x: 0
+    y: 0.6898305
+    width: 0.2600259
+    height: 0.25550848
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -1456,7 +1456,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 62.2, y: -270.4}
+  m_AnchoredPosition: {x: 62.2, y: -217}
   m_SizeDelta: {x: 306.8078, y: 100.3956}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &362711836

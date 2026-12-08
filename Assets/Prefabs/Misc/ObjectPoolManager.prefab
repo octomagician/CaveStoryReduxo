@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &880010001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 880010003}
+  - component: {fileID: 880010002}
+  m_Layer: 0
+  m_Name: ObjectPoolManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &880010003
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880010001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &880010002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880010001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f677940075c996d4a8994fe47b632065, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pools:
+  - tag: particle_muzzleflash
+    prefab: {fileID: 1880595025062446, guid: 664384595dede414bb557bfc37700e99, type: 3}
+    size: 20
+  - tag: particle_blood
+    prefab: {fileID: 1794041372268094, guid: b8277571f4b150346aa177e3b7a7669f, type: 3}
+    size: 10
+  - tag: particle_surfacehit
+    prefab: {fileID: 1275035366869528, guid: 39e716aa8bdd5d345927524a3f86d5b2, type: 3}
+    size: 10
+  - tag: particle_explosion
+    prefab: {fileID: 1167451941929310, guid: 68a292adeaa2b5848af1b44b69a053b8, type: 3}
+    size: 4
+  - tag: particle_enemyhit
+    prefab: {fileID: 820001, guid: 5f1c8e3a6b0d42e7a9c4d1f8b2e60573, type: 3}
+    size: 8
+  - tag: projectile_polarstar_1
+    prefab: {fileID: 1146267451723798, guid: aa4828a487ed7ba40bce4dca4f5c894b, type: 3}
+    size: 1
+  - tag: projectile_polarstar_2
+    prefab: {fileID: 1146267451723798, guid: 123ff823ba874ee2a444b479f147543d, type: 3}
+    size: 1
+  - tag: projectile_polarstar_3
+    prefab: {fileID: 1146267451723798, guid: eeb604b9244043d7a3eb0553d53ce6f3, type: 3}
+    size: 2
+  - tag: projectile_missile_1
+    prefab: {fileID: 1353693793190228, guid: 57f08b63235714d4e80849681df4502e, type: 3}
+    size: 2
+  - tag: projectile_missile_2
+    prefab: {fileID: 1353693793190228, guid: 61db2f32caba4b91a88a4bc58331ecdf, type: 3}
+    size: 2
+  - tag: projectile_missile_3
+    prefab: {fileID: 1353693793190228, guid: 506c3be889224bd7898fb21110b1a2b0, type: 3}
+    size: 6
+  - tag: projectile_fireball_1
+    prefab: {fileID: 1146267451723798, guid: ff684ef6d69a4a569e7e053e304e2785, type: 3}
+    size: 2
+  - tag: projectile_fireball_2
+    prefab: {fileID: 1146267451723798, guid: 340583aafb8e4a5190f0e34147d981e2, type: 3}
+    size: 3
+  - tag: projectile_fireball_3
+    prefab: {fileID: 1146267451723798, guid: 29cb1ccc93d44000be205af15afbbb1d, type: 3}
+    size: 4
+  - tag: projectile_bubble_1
+    prefab: {fileID: 1146267451723798, guid: 9ae1d69e9e63437aae5fd35b2cc53243, type: 3}
+    size: 4
+  - tag: projectile_bubble_2
+    prefab: {fileID: 1146267451723798, guid: 27e5a402c02f4c9bb05f836a818caa7a, type: 3}
+    size: 28
+  - tag: projectile_bubble_3
+    prefab: {fileID: 1146267451723798, guid: d7af1b6ec44045eeb633de0283a72ab2, type: 3}
+    size: 45
+  - tag: particle_bubblepop
+    prefab: {fileID: 1146267451723798, guid: adb6d5e451d844cc8332411482ca902d, type: 3}
+    size: 8
