@@ -3,37 +3,55 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Vive en el Canvas de la escena, apagado. El texto es el objeto msj.
-// Show lo enciende, escribe la frase del objeto y deja el juego quieto
-// hasta que el salto recorra todas las líneas. ShowChoice deja yes y no,
-// y la manita marca cuál está escogida. El detalle está en Docs/dialogo.md.
+// Vive en text_bg, el recuadro de texto del prefab DialogueCanvas, apagado.
+// Cada cueva trae una instancia de ese prefab, así el cuadro es el mismo en todas.
+// El texto es text_box y el icono de quien habla es face_icon.
+// Show lo enciende, escribe la frase letra por letra con el sonido typeSound
+// y deja el juego quieto hasta que el salto recorra todas las líneas.
+// ShowChoice deja yes y no, y la manita marca cuál está escogida.
+// El detalle está en Docs/dialogo.md.
 public class DialogueBox : MonoBehaviour
 {
     public static bool IsOpen { get; private set; }
 
     public TMP_Text message;
+    public Image facePicture;
+    public Sprite defaultFace;
     public Image itemPicture;
     public TMP_Text yesOption;
     public TMP_Text noOption;
     public RectTransform hand;
+
+    [Header("Escritura")]
+    public AudioClip typeSound;
+    public float charsPerSecond = 40f;
+    public float blipInterval = 0.05f;
 
     string[] lines;
     int index;
     Action onClosed;
     Action<int> onLine;
     Action onYes;
+    Action onNo;
+    bool letterKeys;
     int openedFrame;
     bool finishThisFrame;
     bool choosing;
     int choice;
 
+    bool typing;
+    int totalChars;
+    float revealed;
+    float lastBlip;
+
     public static DialogueBox FindBox()
     {
-        return FindFirstObjectByType<DialogueBox>(FindObjectsInactive.Include);
+        return FindAnyObjectByType<DialogueBox>(FindObjectsInactive.Include);
     }
 
     // onLine avisa el índice de la frase que acaba de quedar en pantalla.
-    public bool Show(string[] lines, Action onClosed, Action<int> onLine = null)
+    // face es quien habla. Sin él, sale el icono de siempre (Quote).
+    public bool Show(string[] lines, Action onClosed, Action<int> onLine = null, Sprite face = null)
     {
         if (lines == null || lines.Length == 0 || message == null)
             return false;
@@ -42,6 +60,8 @@ public class DialogueBox : MonoBehaviour
         this.onClosed = onClosed;
         this.onLine = onLine;
         onYes = null;
+        onNo = null;
+        letterKeys = false;
         choosing = false;
         index = 0;
         openedFrame = Time.frameCount;
@@ -50,15 +70,17 @@ public class DialogueBox : MonoBehaviour
         Time.timeScale = 0f;
         HideItem();
         HideChoice();
-        message.text = lines[0];
+        SetFace(face);
         gameObject.SetActive(true);
+        Write(lines[0]);
         onLine?.Invoke(0);
         return true;
     }
 
     // yes queda a la izquierda y no a la derecha. La manita empieza en yes.
-    // El salto sobre yes llama onYes. El salto sobre no cierra el cuadro.
-    public bool ShowChoice(string prompt, Action onYes)
+    // Sin letters, las flechas mueven y el salto confirma. No cierra si onNo es null.
+    // Con letters, Y elige Yes y N elige No.
+    public bool ShowChoice(string prompt, Action onYes, Action onNo = null, bool letters = false)
     {
         if (message == null || yesOption == null || noOption == null || hand == null)
             return false;
@@ -67,6 +89,8 @@ public class DialogueBox : MonoBehaviour
         onClosed = null;
         onLine = null;
         this.onYes = onYes;
+        this.onNo = onNo;
+        letterKeys = letters;
         choosing = true;
         choice = 0;
         openedFrame = Time.frameCount;
@@ -74,13 +98,14 @@ public class DialogueBox : MonoBehaviour
         IsOpen = true;
         Time.timeScale = 0f;
         HideItem();
-        message.text = prompt;
-        yesOption.text = "yes";
-        noOption.text = "no";
+        SetFace(null);
+        yesOption.text = letters ? "Yes" : "yes";
+        noOption.text = letters ? "No" : "no";
         yesOption.gameObject.SetActive(true);
         noOption.gameObject.SetActive(true);
         hand.gameObject.SetActive(true);
         gameObject.SetActive(true);
+        Write(prompt);
         PlaceHand();
         return true;
     }
@@ -93,10 +118,12 @@ public class DialogueBox : MonoBehaviour
 
         choosing = false;
         onYes = null;
+        onNo = null;
+        letterKeys = false;
         HideChoice();
         lines = new[] { line };
         index = 0;
-        message.text = line;
+        Write(line);
     }
 
     public void ShowItem(Sprite sprite)
@@ -106,6 +133,67 @@ public class DialogueBox : MonoBehaviour
 
         itemPicture.sprite = sprite;
         itemPicture.gameObject.SetActive(sprite != null);
+    }
+
+    // Quien habla. null deja el icono por defecto.
+    public void SetFace(Sprite sprite)
+    {
+        if (facePicture == null)
+            return;
+
+        Sprite shown = sprite != null ? sprite : defaultFace;
+        if (shown != null)
+            facePicture.sprite = shown;
+        facePicture.gameObject.SetActive(shown != null);
+    }
+
+    // Pone la frase y empieza a escribirla desde la primera letra.
+    void Write(string text)
+    {
+        message.text = text;
+        message.ForceMeshUpdate();
+        totalChars = message.textInfo.characterCount;
+        message.maxVisibleCharacters = 0;
+        revealed = 0f;
+        lastBlip = float.NegativeInfinity;
+        typing = totalChars > 0;
+    }
+
+    // El salto mientras escribe deja la frase completa. El siguiente pasa a la que sigue.
+    void FinishTyping()
+    {
+        typing = false;
+        message.maxVisibleCharacters = int.MaxValue;
+    }
+
+    void Type()
+    {
+        if (!typing)
+            return;
+
+        // timeScale está en 0 mientras el cuadro está abierto
+        revealed += Time.unscaledDeltaTime * charsPerSecond;
+        int visible = Mathf.Min(totalChars, Mathf.FloorToInt(revealed));
+        if (visible != message.maxVisibleCharacters)
+        {
+            message.maxVisibleCharacters = visible;
+            Blip();
+        }
+
+        if (visible >= totalChars)
+            FinishTyping();
+    }
+
+    void Blip()
+    {
+        if (typeSound == null || Sound.instance == null)
+            return;
+
+        if (Time.unscaledTime - lastBlip < blipInterval)
+            return;
+
+        lastBlip = Time.unscaledTime;
+        Sound.instance.Play(typeSound);
     }
 
     void HideItem()
@@ -124,12 +212,20 @@ public class DialogueBox : MonoBehaviour
             hand.gameObject.SetActive(false);
     }
 
+    // La manita va a la izquierda del texto escogido. Se calcula en el espacio
+    // del propio texto, así no depende de las anclas del cuadro.
     void PlaceHand()
     {
         TMP_Text option = choice == 0 ? yesOption : noOption;
         option.ForceMeshUpdate();
-        float leftOfText = option.rectTransform.anchoredPosition.x - option.preferredWidth * 0.5f;
-        hand.anchoredPosition = new Vector2(leftOfText - hand.sizeDelta.x * 0.5f - 6f, option.rectTransform.anchoredPosition.y);
+
+        RectTransform optionRect = option.rectTransform;
+        Bounds bounds = option.textBounds;
+        float handHalf = hand.rect.width * 0.5f * hand.lossyScale.x / optionRect.lossyScale.x;
+        float gap = handHalf * 0.4f;
+
+        Vector3 local = new Vector3(bounds.min.x - gap - handHalf, bounds.center.y, 0f);
+        hand.position = optionRect.TransformPoint(local);
     }
 
     void Update()
@@ -137,43 +233,61 @@ public class DialogueBox : MonoBehaviour
         if (!IsOpen || finishThisFrame)
             return;
 
+        Type();
+
         // el mismo frame en que se abre no cuenta: el salto es para la frase siguiente
         if (Time.frameCount == openedFrame)
             return;
 
         if (choosing)
         {
-            if (Input.GetKeyDown(KeyCode.LeftArrow))
+            if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
                 choice = 0;
-            else if (Input.GetKeyDown(KeyCode.RightArrow))
+            else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
                 choice = 1;
+
+            if (letterKeys)
+            {
+                if (Input.GetKeyDown(KeyCode.Y))
+                {
+                    Confirm(0);
+                    return;
+                }
+                if (Input.GetKeyDown(KeyCode.N))
+                {
+                    Confirm(1);
+                    return;
+                }
+            }
 
             PlaceHand();
 
             if (!Input.GetButtonDown("Fire1"))
                 return;
 
-            choosing = false;
-            HideChoice();
-            if (choice == 0)
+            if (typing)
             {
-                Action yes = onYes;
-                onYes = null;
-                yes?.Invoke();
+                FinishTyping();
+                return;
             }
-            else
-                finishThisFrame = true;
 
+            Confirm(choice);
             return;
         }
 
         if (lines == null || !Input.GetButtonDown("Fire1"))
             return;
 
+        if (typing)
+        {
+            FinishTyping();
+            return;
+        }
+
         index++;
         if (index < lines.Length)
         {
-            message.text = lines[index];
+            Write(lines[index]);
             onLine?.Invoke(index);
         }
         else
@@ -187,6 +301,7 @@ public class DialogueBox : MonoBehaviour
 
         finishThisFrame = false;
         choosing = false;
+        typing = false;
         IsOpen = false;
         Time.timeScale = 1f;
 
@@ -194,11 +309,41 @@ public class DialogueBox : MonoBehaviour
         onClosed = null;
         onLine = null;
         onYes = null;
+        onNo = null;
+        letterKeys = false;
         lines = null;
         HideItem();
         HideChoice();
         done?.Invoke();
+        if (IsOpen)
+            return;
         gameObject.SetActive(false);
+    }
+
+    void Confirm(int picked)
+    {
+        if (typing)
+            FinishTyping();
+
+        choosing = false;
+        letterKeys = false;
+        HideChoice();
+        if (picked == 0)
+        {
+            Action yes = onYes;
+            onYes = null;
+            onNo = null;
+            yes?.Invoke();
+            return;
+        }
+
+        Action no = onNo;
+        onYes = null;
+        onNo = null;
+        if (no != null)
+            no.Invoke();
+        else
+            finishThisFrame = true;
     }
 
     void OnDestroy()

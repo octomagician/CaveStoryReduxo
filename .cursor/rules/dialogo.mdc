@@ -7,8 +7,10 @@ alwaysApply: true
 
 Los textos pasan por `DialogueBox` (`Assets/Scripts/UI/DialogueBox.cs`). No crees otro canvas ni otro lector de frases. El detalle está en `Docs/dialogo.md`.
 
-El `Canvas` de la escena empieza apagado. El texto es el hijo `msj`. El dibujo, si el objeto trae uno, es el hijo `objeto`.
+El cuadro es el prefab `Assets/Prefabs/UI/DialogueCanvas.prefab`; todas las escenas jugables llevan una instancia (`Titulo` no). Empieza apagado. `text_bg` es el fondo y lleva `DialogueBox`; el texto es el hijo `text_box`, el icono de quien habla es `face_icon` y el dibujo del cofre, si hay, es `objeto`. La posición va anclada abajo al centro con un `CanvasScaler` de 320×240: no la muevas en píxeles sueltos por escena.
 
-El jugador, encima del objeto, pulsa abajo. Sale la primera frase de ese objeto y el tiempo se pausa. Cada salto muestra la siguiente. El salto de después de la última apaga el canvas y el tiempo vuelve a correr. El salto que avanza el texto no hace brincar a Quote.
+El jugador, encima del objeto, pulsa abajo. Sale la primera frase de ese objeto, escrita letra a letra con el sonido `typeSound` (`Assets/Sounds/Player/text.wav`), y el tiempo se pausa. Cada salto muestra la siguiente (si aún escribe, la completa). El salto de después de la última apaga el canvas y el tiempo vuelve a correr. El salto que avanza el texto no hace brincar a Quote.
 
 El save point pregunta en ese mismo cuadro. `yes` y `no` son hijos del canvas, y `manita` marca la opción. Izquierda y derecha la mueven. El salto confirma.
+
+Al morir, `Player` apaga su sprite, explota, suena `Game_Over_Music` y abre este cuadro con `you died`. El salto pregunta `try again?`, con `Yes` y `No`. A y D (o las flechas) cambian la opción. Y carga el último guardado de esa partida, o el principio si no hay. N vuelve a `Titulo`. Las armas, su experiencia y la munición vuelven a ese guardado; no se quedan las de la vida que acaba.

@@ -25,4 +25,4 @@ protected override void Die()
 
 El `AudioSource` no va en objetos del pool (`Projectile`, `Missile`, partículas). `SetActive(false)` corta el sonido. Esos clips también se reproducen con `Sound.instance.Play` antes de apagar el objeto.
 
-La música en loop, si se agrega, usa otro `AudioSource` en el mismo objeto `Audio`, con su propio play y stop.
+La música en loop usa el segundo `AudioSource` del objeto `Audio`. `Sound.PlayMusic` lo reemplaza. El game over pone `Game_Over_Music` ahí.

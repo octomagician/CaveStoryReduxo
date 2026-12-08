@@ -5,6 +5,8 @@ using UnityEngine;
 public class GunController : MonoBehaviour {
 
     public List<Gun> gunsOwned;
+    public AudioClip switchSound;
+    public AudioClip levelUpSound;
 
     public event System.Action OnGunChanged; // se avisa al equipar un arma (el HUD se actualiza)
     public int EquippedGunID => equippedGunID;
@@ -48,7 +50,7 @@ public class GunController : MonoBehaviour {
     {
         SaveSlots.Unwatch(this);
 
-        if (DialogueBox.IsOpen)
+        if (DialogueBox.IsOpen || Player.IsDead)
             return;
 
         SwitchingWeapons();
@@ -82,6 +84,8 @@ public class GunController : MonoBehaviour {
             
             equippedGunID = (equippedGunID + gunIDMod + gunsOwned.Count) % gunsOwned.Count;
             InitGun();
+            if (Sound.instance != null)
+                Sound.instance.Play(switchSound);
         }
 
 
@@ -418,6 +422,7 @@ public class GunController : MonoBehaviour {
         int i = equippedGunID;
 
         xp[i] += amount;
+        bool leveled = false;
         while (xp[i] >= GetXpToNext(i))
         {
             if (levels[i] >= Gun.MaxLevel)
@@ -427,16 +432,21 @@ public class GunController : MonoBehaviour {
             }
             xp[i] -= GetXpToNext(i);
             levels[i]++;
+            leveled = true;
             Debug.Log($"[XP] {gunsOwned[i].name} subió a nivel {levels[i]}");
             OnLevelUp?.Invoke(i, levels[i]);
         }
+
+        if (leveled && Sound.instance != null)
+            Sound.instance.Play(levelUpSound);
 
         string progress = levels[i] >= Gun.MaxLevel && xp[i] >= GetXpToNext(i) ? "MAX" : $"{xp[i]}/{GetXpToNext(i)}";
         Debug.Log($"[XP] +{amount} a {gunsOwned[i].name}: nivel {levels[i]}, xp {progress}");
         OnExperienceChanged?.Invoke();
     }
 
-    // Un golpe resta el triple del daño a la experiencia del arma equipada. No baja de nivel ni de cero.
+    // Un golpe resta el triple del daño a la experiencia del arma equipada.
+    // Si la barra pasa de 0, baja un nivel. En el nivel 1 se queda en cero.
     public void LoseExperience(int amount)
     {
         if (amount <= 0)
@@ -444,9 +454,18 @@ public class GunController : MonoBehaviour {
 
         EnsureProgress();
         int i = equippedGunID;
-        int before = xp[i];
-        xp[i] = Mathf.Max(0, xp[i] - amount);
-        if (xp[i] != before)
+        int beforeXp = xp[i];
+        int beforeLevel = levels[i];
+        xp[i] -= amount;
+        while (xp[i] < 0 && levels[i] > 1)
+        {
+            levels[i]--;
+            xp[i] += GetXpToNext(i);
+        }
+
+        if (xp[i] < 0)
+            xp[i] = 0;
+        if (xp[i] != beforeXp || levels[i] != beforeLevel)
             OnExperienceChanged?.Invoke();
     }
 

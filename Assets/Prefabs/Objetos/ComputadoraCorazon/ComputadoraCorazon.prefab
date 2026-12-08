@@ -177,3 +177,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeartComputer
   lines:
   - life refilled
+  refillSound: {fileID: 8300000, guid: 53945a091f5454a4ab8aa6296a472173, type: 3}

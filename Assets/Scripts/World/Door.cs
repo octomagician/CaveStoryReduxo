@@ -23,7 +23,7 @@ public class Door : MonoBehaviour
 
     void Update()
     {
-        if (traveling || !open || overlaps == 0 || DialogueBox.IsOpen)
+        if (traveling || !open || overlaps == 0 || DialogueBox.IsOpen || Player.IsDead)
             return;
 
         if (!PressedDown())

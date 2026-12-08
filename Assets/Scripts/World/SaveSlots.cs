@@ -23,6 +23,7 @@ public static class SaveSlots
     static int[] gunXp;
     static float[] gunAmmo;
     static bool placeOnArrive;
+    static bool sealing; // al morir no se copia el arma de esa vida encima del guardado
     static Vector2 continuePosition;
     static Player arriving;
     static GunController arrivingGuns;
@@ -68,6 +69,7 @@ public static class SaveSlots
         placeOnArrive = false;
         taken.Clear();
         VisitedSeptima = false;
+        sealing = true;
         SceneManager.LoadScene(scene);
         return true;
     }
@@ -91,8 +93,20 @@ public static class SaveSlots
             PlayerPrefs.GetFloat(Key(slot, "x")),
             PlayerPrefs.GetFloat(Key(slot, "y")));
         placeOnArrive = true;
+        sealing = true;
         SceneManager.LoadScene(info.scene);
         return true;
+    }
+
+    // Yes de «try again?». Si ese archivo tiene guardado, lo carga.
+    // Si no, empieza esa partida en startScene.
+    public static bool ContinueActive(string startScene)
+    {
+        if (Active >= 0 && Describe(Active).used)
+            return BeginContinue(Active);
+
+        int slot = Active >= 0 ? Active : 0;
+        return BeginNew(slot, startScene);
     }
 
     // El disquete. Si se abrió la cueva con Play, sin título, cae en el archivo 1.
@@ -142,7 +156,9 @@ public static class SaveSlots
     public static bool Watch(GunController guns)
     {
         arrivingGuns = guns;
-        return ApplyGuns(guns);
+        bool applied = ApplyGuns(guns);
+        sealing = false;
+        return applied;
     }
 
     public static void Unwatch(GunController guns)
@@ -153,7 +169,7 @@ public static class SaveSlots
 
     public static void RememberGuns(GunController guns)
     {
-        if (!inRun || guns == null)
+        if (!inRun || guns == null || sealing || Player.IsDead)
             return;
 
         guns.CaptureProgress(out gunEquipped, out gunLevels, out gunXp, out gunAmmo);

@@ -11,6 +11,8 @@ public class HeartComputer : MonoBehaviour
         "life refilled"
     };
 
+    public AudioClip refillSound;
+
     int overlaps;
 
     void Update()
@@ -30,6 +32,8 @@ public class HeartComputer : MonoBehaviour
 
     void Refill()
     {
+        if (Sound.instance != null)
+            Sound.instance.Play(refillSound);
         if (Player.instance != null)
             Player.instance.RefillHealth();
     }

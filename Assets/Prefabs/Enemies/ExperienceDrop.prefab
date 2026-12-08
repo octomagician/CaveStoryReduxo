@@ -145,6 +145,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a8e1c5d7b2f49e0a6c4d9f18b0e2a55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  pickupSound: {fileID: 8300000, guid: 31f3d06e095eb6c409a79907d4b2d24a, type: 3}
+  bounceSound: {fileID: 8300000, guid: e8c41a7b2d9f4c6e8a0b3d5f1c7e9a24, type: 3}
 --- !u!50 &6215016372415568321
 Rigidbody2D:
   serializedVersion: 5
