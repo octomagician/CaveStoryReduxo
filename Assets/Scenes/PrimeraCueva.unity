@@ -37632,6 +37632,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0a1331e5891da149a375cb582011a33, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  switchSound: {fileID: 8300000, guid: b4d932e9d16ff854b80e9d2c521cb2e6, type: 3}
+  levelUpSound: {fileID: 8300000, guid: 5c026a545fe6c8d47b4a29c2f5072ffd, type: 3}
   gunsOwned:
   - {fileID: 11400000, guid: 8cf921cdbafd2ca40892488e893ebb8c, type: 2}
   - {fileID: 11400000, guid: 5c1147d7cb5389c4caf68684397903c5, type: 2}

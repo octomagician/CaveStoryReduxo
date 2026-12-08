@@ -1,75 +1,71 @@
 using UnityEngine;
 
 // CorazonVida trae 1. Corazones trae 3. El número vive en el prefab.
+// No cae: se queda donde salió, y a los 5 segundos parpadea y desaparece.
 public class HeartDrop : MonoBehaviour
 {
-    const float Lifetime = 30f; // a los 30 segundos se borra
-    const float GravityScale = 1.5f;
-    const float LinearDamping = 0.1f;
-    const float Bounciness = 0.7f;
-    const float Friction = 0.3f;
-    const float MinPushX = 1.5f;
-    const float MaxPushX = 3.5f;
-    const float MinPushY = 5f;
-    const float MaxPushY = 8f;
+    const float BlinkAfter = 5f;
+    const float BlinkFor = 1.5f;
+    const float BlinkRate = 0.08f;
 
     [SerializeField] private int healAmount = 1;
+    public AudioClip pickupSound;
     private bool collected;
-    private Rigidbody2D body;
-    private static PhysicsMaterial2D bounceMaterial;
+    private SpriteRenderer sprite;
+    private float born;
+    private float blinkClock;
+    private bool fading;
 
     void Awake()
     {
-        body = GetComponent<Rigidbody2D>();
-        body.gravityScale = GravityScale;
-        body.linearDamping = LinearDamping;
-        body.constraints = RigidbodyConstraints2D.FreezeRotation;
-        body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        body.interpolation = RigidbodyInterpolation2D.Interpolate;
-        ApplyBounce();
+        Rigidbody2D body = GetComponent<Rigidbody2D>();
+        body.gravityScale = 0f;
+        body.linearVelocity = Vector2.zero;
+        body.constraints = RigidbodyConstraints2D.FreezeAll;
+        body.sleepMode = RigidbodySleepMode2D.NeverSleep;
+        sprite = GetComponent<SpriteRenderer>();
+
+        Collider2D[] colliders = GetComponents<Collider2D>();
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            if (!colliders[i].isTrigger)
+                colliders[i].enabled = false;
+        }
     }
 
     void OnEnable()
     {
-        CancelInvoke(nameof(Expire));
-        Invoke(nameof(Expire), Lifetime);
-        Launch();
+        born = Time.time;
+        fading = false;
+        blinkClock = 0f;
+        if (sprite != null)
+            sprite.enabled = true;
     }
 
-    void OnDisable()
+    void Update()
     {
-        CancelInvoke(nameof(Expire));
-    }
+        if (collected)
+            return;
 
-    void Launch()
-    {
-        float direction = Random.value < 0.5f ? -1f : 1f;
-        body.linearVelocity = new Vector2(
-            direction * Random.Range(MinPushX, MaxPushX),
-            Random.Range(MinPushY, MaxPushY));
-    }
-
-    void ApplyBounce()
-    {
-        if (bounceMaterial == null)
+        if (!fading)
         {
-            bounceMaterial = new PhysicsMaterial2D("HeartBounce");
-            bounceMaterial.bounciness = Bounciness;
-            bounceMaterial.friction = Friction;
-            bounceMaterial.bounceCombine = PhysicsMaterialCombine2D.Maximum;
-            bounceMaterial.frictionCombine = PhysicsMaterialCombine2D.Average;
+            if (Time.time < born + BlinkAfter)
+                return;
+            fading = true;
         }
 
-        LayerMask ignore = LayerMask.GetMask("Player", "Enemies");
-        Collider2D[] colliders = GetComponents<Collider2D>();
-        for (int i = 0; i < colliders.Length; i++)
+        if (Time.time >= born + BlinkAfter + BlinkFor)
         {
-            if (colliders[i].isTrigger)
-                continue;
-
-            colliders[i].sharedMaterial = bounceMaterial;
-            colliders[i].excludeLayers = ignore;
+            Destroy(gameObject);
+            return;
         }
+
+        blinkClock += Time.deltaTime;
+        if (blinkClock < BlinkRate || sprite == null)
+            return;
+
+        blinkClock = 0f;
+        sprite.enabled = !sprite.enabled;
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -84,12 +80,9 @@ public class HeartDrop : MonoBehaviour
             return;
 
         collected = true;
+        if (Sound.instance != null)
+            Sound.instance.Play(pickupSound);
         player.AddHealth(healAmount);
-        Destroy(gameObject);
-    }
-
-    void Expire()
-    {
         Destroy(gameObject);
     }
 }

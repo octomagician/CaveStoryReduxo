@@ -9,9 +9,15 @@ public class Player : Entity {
 	[Header("Game Over")]
 	public GameObject explosionPrefab;
 	public AudioClip deathSound;
+	public AudioClip gameOverMusic;
+	public AudioClip hurtSound;
+	public AudioClip jumpSound;
+	public AudioClip walkSound;
+	public AudioClip bonkSound;
 	public float deathDelay = 1.2f; // lo que dura la explosión antes del cuadro
-	public string[] gameOverLines = { "GAME OVER" };
+	public string[] gameOverLines = { "you died" };
 	public string titleScene = "Titulo";
+	public string startScene = "PrimeraCueva";
 
 	// Cierto desde que la vida llega a 0 hasta que carga la escena siguiente.
 	public static bool IsDead { get; private set; }
@@ -28,6 +34,9 @@ public class Player : Entity {
 
 	bool invincible;
 	bool forceApplied;
+	float walkTimer;
+
+	const float WalkStep = 0.24f; // quote_walk dura 0.05 s; cada paso lo separa de este tiempo
 
     float moveSpeed = 6f;
     float gravity;
@@ -63,6 +72,11 @@ public class Player : Entity {
 
 		if(!invincible) {
             SubtractHealth(damage);
+            if (dead)
+                return;
+
+            if (Sound.instance != null)
+                Sound.instance.Play(hurtSound);
             GunController guns = GetComponentInChildren<GunController>();
             if (guns != null)
                 guns.LoseExperience(damage * 3);
@@ -89,8 +103,8 @@ public class Player : Entity {
             SaveSlots.RememberHealth(this);
     }
 
-    // La vida llegó a 0. Quote explota, el cuadro escribe GAME OVER
-    // y al cerrarlo se vuelve al título.
+    // La vida llegó a 0. El sprite se apaga, Quote explota,
+    // el cuadro escribe «you died» y luego pregunta «try again?».
     protected override void Die()
     {
         if (dead)
@@ -99,7 +113,21 @@ public class Player : Entity {
         dead = true;
         IsDead = true;
         StopAllCoroutines(); // el parpadeo de invencible volvería a encender el sprite
+        HideSprite();
         StartCoroutine(DeathSequence());
+    }
+
+    // El dibujo de Quote se apaga en el acto. El arma la esconde la explosión, más abajo.
+    void HideSprite()
+    {
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        if (animator == null)
+            animator = GetComponent<Animator>();
+        if (animator != null)
+            animator.enabled = false;
+        if (spriteRenderer != null)
+            spriteRenderer.enabled = false;
     }
 
     private IEnumerator DeathSequence()
@@ -116,17 +144,36 @@ public class Player : Entity {
             Destroy(Instantiate(explosionPrefab, transform.position, Quaternion.identity), 3f);
 
         if (Sound.instance != null)
+        {
             Sound.instance.Play(deathSound);
+            Sound.instance.PlayMusic(gameOverMusic);
+        }
 
         yield return new WaitForSeconds(deathDelay);
 
         DialogueBox box = DialogueBox.FindBox();
-        if (box == null || !box.Show(gameOverLines, LeaveAfterGameOver))
+        if (box == null || !box.Show(gameOverLines, AskTryAgain))
+            LeaveAfterGameOver();
+    }
+
+    // «you died» ya se cerró. Yes y No se eligen con Y y N.
+    void AskTryAgain()
+    {
+        DialogueBox box = DialogueBox.FindBox();
+        if (box == null || !box.ShowChoice("try again?", Retry, LeaveAfterGameOver, true))
+            LeaveAfterGameOver();
+    }
+
+    void Retry()
+    {
+        Time.timeScale = 1f;
+        if (!SaveSlots.ContinueActive(startScene))
             LeaveAfterGameOver();
     }
 
     private void LeaveAfterGameOver()
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene(titleScene);
     }
 
@@ -141,6 +188,16 @@ public class Player : Entity {
         minJumpVelocity = Mathf.Sqrt(2 * Mathf.Abs(gravity) * minJumpHeight);
     }
 
+    void LateUpdate()
+    {
+        if (!dead)
+            return;
+
+        // El parpadeo de un golpe puede volver a encender el dibujo en el mismo frame.
+        foreach (Renderer drawn in GetComponentsInChildren<Renderer>())
+            drawn.enabled = false;
+    }
+
     private void Update()
     {
         SaveSlots.Unwatch(this);
@@ -153,6 +210,7 @@ public class Player : Entity {
 		Horizontal ();
 		Vertical ();
 		ApplyMovement ();
+		Footsteps ();
 
     }
 
@@ -202,6 +260,8 @@ public class Player : Entity {
 		if(Input.GetButtonDown("Fire1") && controller.collisions.below)
         {
             velocity.y = maxJumpVelocity;
+            if (Sound.instance != null)
+                Sound.instance.Play(jumpSound);
         }
 
         if (Input.GetButtonUp("Fire1"))
@@ -225,7 +285,31 @@ public class Player : Entity {
 
     private void ApplyMovement()
     {
+        bool rising = velocity.y > 0f;
         controller.Move(velocity * Time.deltaTime);
+        if (rising && controller.collisions.above && Sound.instance != null)
+            Sound.instance.Play(bonkSound);
+    }
+
+    // En el suelo y con la flecha de lado. Al parar, el siguiente paso suena al instante.
+    private void Footsteps()
+    {
+        bool walking = controller.collisions.below && movementInput.x != 0f;
+        if (!walking)
+        {
+            walkTimer = 0f;
+            return;
+        }
+
+        if (walkTimer > 0f)
+        {
+            walkTimer -= Time.deltaTime;
+            return;
+        }
+
+        if (Sound.instance != null)
+            Sound.instance.Play(walkSound);
+        walkTimer = WalkStep;
     }
 
 	private void SetVelocity(Vector2 v) {
@@ -234,6 +318,9 @@ public class Player : Entity {
 	}
 
 	private IEnumerator SetInvincible() {
+
+		if (dead)
+			yield break;
 
 		invincible = true;
 		float elapsedTime = 0f;

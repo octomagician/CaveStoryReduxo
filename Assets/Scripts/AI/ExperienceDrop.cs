@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class ExperienceDrop : MonoBehaviour {
 
-    const float Lifetime = 30f; // a los 30 segundos se borra
     const float GravityScale = 1.5f; // qué tan rápido cae
     const float LinearDamping = 0.1f; // frena un poco el vuelo
     const float Bounciness = 0.7f; // cuánto rebota en el suelo
@@ -11,12 +10,24 @@ public class ExperienceDrop : MonoBehaviour {
     const float MaxPushX = 3.5f;
     const float MinPushY = 5f; // empujón hacia arriba
     const float MaxPushY = 8f;
+    const float Hop = 2.2f; // el rebote chico que no se apaga
+    const float HopGap = 0.28f; // un salto, no varios en el mismo contacto
+    const float BlinkAfter = 5f;
+    const float BlinkFor = 1.5f;
+    const float BlinkRate = 0.08f;
 
     [SerializeField] private int value = 1; // cuánta experiencia trae (el enemigo lo cambia con SetValue)
+    public AudioClip pickupSound;
+    public AudioClip bounceSound;
     [SerializeField] private bool neverExpires; // para los de prueba puestos en la escena
     private bool collected;
     private Rigidbody2D body;
+    private SpriteRenderer sprite;
     private static PhysicsMaterial2D bounceMaterial; // uno solo, lo comparten todos
+    private float born;
+    private float nextHop;
+    private float blinkClock;
+    private bool fading;
 
     public void SetValue(int amount)
     {
@@ -31,20 +42,45 @@ public class ExperienceDrop : MonoBehaviour {
         body.constraints = RigidbodyConstraints2D.FreezeRotation; // el rebote no lo gira, eso va en la animación
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous; // si va rápido no atraviesa el piso
         body.interpolation = RigidbodyInterpolation2D.Interpolate; // para que el vuelo no se vea a tirones
+        sprite = GetComponentInChildren<SpriteRenderer>();
         ApplyBounce();
     }
 
     void OnEnable()
     {
-        CancelInvoke(nameof(Expire));
-        if (!neverExpires)
-            Invoke(nameof(Expire), Lifetime); // cuenta atrás para borrarlo
+        born = Time.time;
+        fading = false;
+        blinkClock = 0f;
+        nextHop = 0f;
+        if (sprite != null)
+            sprite.enabled = true;
         Launch(); // apenas aparece, sale empujado
     }
 
-    void OnDisable()
+    void Update()
     {
-        CancelInvoke(nameof(Expire)); // si se apaga antes, cancela el borrado
+        if (neverExpires || collected)
+            return;
+
+        if (!fading)
+        {
+            if (Time.time < born + BlinkAfter)
+                return;
+            fading = true;
+        }
+
+        if (Time.time >= born + BlinkAfter + BlinkFor)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        blinkClock += Time.deltaTime;
+        if (blinkClock < BlinkRate || sprite == null)
+            return;
+
+        blinkClock = 0f;
+        sprite.enabled = !sprite.enabled;
     }
 
     // lo empuja para un lado al aparecer
@@ -80,6 +116,43 @@ public class ExperienceDrop : MonoBehaviour {
         }
     }
 
+    void OnCollisionEnter2D(Collision2D hit)
+    {
+        if (Ground(hit))
+            HopOff();
+    }
+
+    void OnCollisionStay2D(Collision2D hit)
+    {
+        if (!Ground(hit) || body.linearVelocity.y > 0.3f)
+            return;
+        HopOff();
+    }
+
+    bool Ground(Collision2D hit)
+    {
+        for (int i = 0; i < hit.contactCount; i++)
+        {
+            if (hit.GetContact(i).normal.y > 0.5f)
+                return true;
+        }
+        return false;
+    }
+
+    // Cada vez que toca el suelo vuelve a subir un poco y suena.
+    void HopOff()
+    {
+        if (Time.time < nextHop)
+            return;
+
+        nextHop = Time.time + HopGap;
+        Vector2 velocity = body.linearVelocity;
+        velocity.y = Hop;
+        body.linearVelocity = velocity;
+        if (Sound.instance != null)
+            Sound.instance.Play(bounceSound);
+    }
+
     // el jugador lo toca: la xp va al arma equipada
     void OnTriggerEnter2D(Collider2D other)
     {
@@ -91,13 +164,9 @@ public class ExperienceDrop : MonoBehaviour {
             return;
 
         collected = true; // evita que cuente dos veces
+        if (Sound.instance != null)
+            Sound.instance.Play(pickupSound);
         guns.AddExperience(value);
-        Destroy(gameObject);
-    }
-
-    // cuando se cumple el tiempo, se borra
-    void Expire()
-    {
         Destroy(gameObject);
     }
 }

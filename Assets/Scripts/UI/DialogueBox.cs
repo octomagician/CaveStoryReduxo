@@ -32,6 +32,8 @@ public class DialogueBox : MonoBehaviour
     Action onClosed;
     Action<int> onLine;
     Action onYes;
+    Action onNo;
+    bool letterKeys;
     int openedFrame;
     bool finishThisFrame;
     bool choosing;
@@ -58,6 +60,8 @@ public class DialogueBox : MonoBehaviour
         this.onClosed = onClosed;
         this.onLine = onLine;
         onYes = null;
+        onNo = null;
+        letterKeys = false;
         choosing = false;
         index = 0;
         openedFrame = Time.frameCount;
@@ -74,8 +78,9 @@ public class DialogueBox : MonoBehaviour
     }
 
     // yes queda a la izquierda y no a la derecha. La manita empieza en yes.
-    // El salto sobre yes llama onYes. El salto sobre no cierra el cuadro.
-    public bool ShowChoice(string prompt, Action onYes)
+    // Sin letters, las flechas mueven y el salto confirma. No cierra si onNo es null.
+    // Con letters, Y elige Yes y N elige No.
+    public bool ShowChoice(string prompt, Action onYes, Action onNo = null, bool letters = false)
     {
         if (message == null || yesOption == null || noOption == null || hand == null)
             return false;
@@ -84,6 +89,8 @@ public class DialogueBox : MonoBehaviour
         onClosed = null;
         onLine = null;
         this.onYes = onYes;
+        this.onNo = onNo;
+        letterKeys = letters;
         choosing = true;
         choice = 0;
         openedFrame = Time.frameCount;
@@ -92,8 +99,8 @@ public class DialogueBox : MonoBehaviour
         Time.timeScale = 0f;
         HideItem();
         SetFace(null);
-        yesOption.text = "yes";
-        noOption.text = "no";
+        yesOption.text = letters ? "Yes" : "yes";
+        noOption.text = letters ? "No" : "no";
         yesOption.gameObject.SetActive(true);
         noOption.gameObject.SetActive(true);
         hand.gameObject.SetActive(true);
@@ -111,6 +118,8 @@ public class DialogueBox : MonoBehaviour
 
         choosing = false;
         onYes = null;
+        onNo = null;
+        letterKeys = false;
         HideChoice();
         lines = new[] { line };
         index = 0;
@@ -232,10 +241,24 @@ public class DialogueBox : MonoBehaviour
 
         if (choosing)
         {
-            if (Input.GetKeyDown(KeyCode.LeftArrow))
+            if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
                 choice = 0;
-            else if (Input.GetKeyDown(KeyCode.RightArrow))
+            else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
                 choice = 1;
+
+            if (letterKeys)
+            {
+                if (Input.GetKeyDown(KeyCode.Y))
+                {
+                    Confirm(0);
+                    return;
+                }
+                if (Input.GetKeyDown(KeyCode.N))
+                {
+                    Confirm(1);
+                    return;
+                }
+            }
 
             PlaceHand();
 
@@ -248,17 +271,7 @@ public class DialogueBox : MonoBehaviour
                 return;
             }
 
-            choosing = false;
-            HideChoice();
-            if (choice == 0)
-            {
-                Action yes = onYes;
-                onYes = null;
-                yes?.Invoke();
-            }
-            else
-                finishThisFrame = true;
-
+            Confirm(choice);
             return;
         }
 
@@ -296,11 +309,41 @@ public class DialogueBox : MonoBehaviour
         onClosed = null;
         onLine = null;
         onYes = null;
+        onNo = null;
+        letterKeys = false;
         lines = null;
         HideItem();
         HideChoice();
         done?.Invoke();
+        if (IsOpen)
+            return;
         gameObject.SetActive(false);
+    }
+
+    void Confirm(int picked)
+    {
+        if (typing)
+            FinishTyping();
+
+        choosing = false;
+        letterKeys = false;
+        HideChoice();
+        if (picked == 0)
+        {
+            Action yes = onYes;
+            onYes = null;
+            onNo = null;
+            yes?.Invoke();
+            return;
+        }
+
+        Action no = onNo;
+        onYes = null;
+        onNo = null;
+        if (no != null)
+            no.Invoke();
+        else
+            finishThisFrame = true;
     }
 
     void OnDestroy()

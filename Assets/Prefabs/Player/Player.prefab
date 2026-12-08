@@ -174,11 +174,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 6
   explosionPrefab: {fileID: 1167451941929310, guid: 68a292adeaa2b5848af1b44b69a053b8, type: 3}
-  deathSound: {fileID: 8300000, guid: 81dd58d678f39496a9b63810ed4345f9, type: 3}
+  deathSound: {fileID: 8300000, guid: d29317154c8648a4785a5b8a402af421, type: 3}
+  gameOverMusic: {fileID: 8300000, guid: b48af96a839d7c44e846bbcf2e747c8a, type: 3}
+  hurtSound: {fileID: 8300000, guid: 408ef44016fa6264e98d6679a797d27c, type: 3}
+  jumpSound: {fileID: 8300000, guid: 67a66eb20b580374ca02c46cfb324c0a, type: 3}
+  walkSound: {fileID: 8300000, guid: c40d93a74029ac947b97e623c91aa388, type: 3}
+  bonkSound: {fileID: 8300000, guid: 81b5c3590481b5a4793da00b6975d391, type: 3}
   deathDelay: 1.2
   gameOverLines:
-  - GAME OVER
+  - you died
   titleScene: Titulo
+  startScene: PrimeraCueva
   maxJumpHeight: 3
   minJumpHeight: 1.5
   timeToJumpApex: 0.4

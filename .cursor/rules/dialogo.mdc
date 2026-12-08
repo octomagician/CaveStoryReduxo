@@ -13,4 +13,4 @@ El jugador, encima del objeto, pulsa abajo. Sale la primera frase de ese objeto,
 
 El save point pregunta en ese mismo cuadro. `yes` y `no` son hijos del canvas, y `manita` marca la opción. Izquierda y derecha la mueven. El salto confirma.
 
-Game Over: con vida 0, `Player` se esconde, explota y abre este cuadro con `GAME OVER`. Al cerrarlo carga `Titulo`.
+Al morir, `Player` apaga su sprite, explota, suena `Game_Over_Music` y abre este cuadro con `you died`. El salto pregunta `try again?`, con `Yes` y `No`. A y D (o las flechas) cambian la opción. Y carga el último guardado de esa partida, o el principio si no hay. N vuelve a `Titulo`. Las armas, su experiencia y la munición vuelven a ese guardado; no se quedan las de la vida que acaba.
