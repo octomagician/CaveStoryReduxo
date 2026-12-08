@@ -48,7 +48,7 @@ public class GunController : MonoBehaviour {
     {
         SaveSlots.Unwatch(this);
 
-        if (DialogueBox.IsOpen)
+        if (DialogueBox.IsOpen || Player.IsDead)
             return;
 
         SwitchingWeapons();

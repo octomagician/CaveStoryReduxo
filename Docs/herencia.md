@@ -26,6 +26,7 @@ System.Object
         │   │   salud: maxHealth, health, Health, AddHealth, SubtractHealth, IncreaseMaxHealth, RefillHealth, Restore, Die
         │   ├── Player                      Assets/Scripts/Player/Player.cs
         │   │       también usa esa salud. Exige Controller2D en el mismo objeto. Empieza con 6. Cada cápsula suma 3 al máximo y a la vida actual.
+        │   │       Die (Game Over): se esconde, explota (explosionPrefab, deathSound), espera deathDelay y abre DialogueBox con gameOverLines; al cerrar carga titleScene. Player.IsDead bloquea disparo y puertas.
         │   └── Enemy : IHittable           Assets/Scripts/AI/Enemy.cs
         │       │   recibe balas: OnHit resta projectile.damage, muestra un letrero -N en el impacto
         │       │   y suelta tres círculos en el centro del sprite
@@ -115,7 +116,7 @@ System.Object
         ├── TitleMenu                       Assets/Scripts/UI/TitleMenu.cs
         │       en la escena Titulo. «continue» o «new game», y después file 1, file 2 o file 3. La manita del guardado marca la opción.
         ├── DialogueBox                     Assets/Scripts/UI/DialogueBox.cs
-        │       en el Canvas de la escena, apagado. El texto es msj. El dibujo del cofre es el hijo objeto. yes, no y manita salen en la pregunta del guardado. Abajo abre; el salto avanza y cierra. El flujo está en Docs/dialogo.md.
+        │       en text_bg, dentro del prefab DialogueCanvas (una instancia en cada escena menos Titulo), apagado. El texto es text_box y se escribe letra a letra con typeSound. face_icon es el icono de quien habla. El dibujo del cofre es el hijo objeto. yes, no y manita salen en la pregunta del guardado. Abajo abre; el salto avanza y cierra. El flujo está en Docs/dialogo.md.
         ├── LifeCapsule                     Assets/Scripts/World/LifeCapsule.cs
         │       en CapsulaCorazon. Abajo, estando encima, abre el cuadro con sus frases. Al cerrar sube la vida máxima 3 y se destruye.
         ├── KeyItem                         Assets/Scripts/World/KeyItem.cs

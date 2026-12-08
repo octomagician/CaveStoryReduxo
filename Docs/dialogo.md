@@ -1,18 +1,24 @@
 # Diálogo
 
-Un solo cuadro para todo lo que se lee. Vive en `DialogueBox` (`Assets/Scripts/UI/DialogueBox.cs`), colgado del `Canvas` de la escena. El `Canvas` empieza apagado. El texto es el hijo `msj`. El dibujo, cuando un objeto lo trae, es el hijo `objeto`.
+Un solo cuadro para todo lo que se lee. Vive en `DialogueBox` (`Assets/Scripts/UI/DialogueBox.cs`), que cuelga de `text_bg` dentro del prefab `Assets/Prefabs/UI/DialogueCanvas.prefab`. Todas las escenas jugables (todas menos `Titulo`) llevan una instancia de ese prefab; el canvas viejo de cada escena ya no existe.
 
-No crees otro canvas ni otro lector de frases. El objeto que se usa guarda sus propias líneas y se las pasa a `Show`.
+Jerarquía del prefab: `DialogueCanvas` (Canvas ScreenSpaceOverlay, CanvasScaler 320×240 con match en la altura) > `text_bg` (fondo `text_box.png`, anclado abajo al centro, mantiene su proporción y se ajusta a la pantalla) > `text_box` (el texto, TextMeshPro), `face_icon` (el icono de quien habla, por defecto `quote_0`), `objeto` (dibujo del cofre), `yes`, `no` y `manita`. El canvas empieza apagado.
+
+No crees otro canvas ni otro lector de frases. El objeto que se usa guarda sus propias líneas y se las pasa a `Show`. Si quiere otro icono, pasa el sprite en el último parámetro de `Show`; sin él se usa `defaultFace`.
+
+## Texto que se escribe
+
+Cada frase se escribe letra a letra en `text_box` (`charsPerSecond`, con tiempo sin escala porque el juego está en pausa). Por cada letra suena `typeSound` (`Assets/Sounds/Player/text.wav`) con `Sound.instance.Play`, como mucho una vez cada `blipInterval`. El salto mientras escribe completa la frase; el siguiente pasa a la otra. Si la escena no tiene `Sound`, el cuadro escribe en silencio.
 
 ## Cómo se usa
 
 El jugador tiene que estar encima del objeto. Encima quiere decir que su `Hitbox` (etiqueta `Player`) toca el trigger de ese objeto.
 
 1. Pulsa abajo (flecha o S). El `Canvas` se enciende con la primera frase de ese objeto. `Time.timeScale` pasa a 0: nadie se mueve y el salto de ese mismo frame no cuenta.
-2. Cada salto (espacio, el botón `Fire1`) cambia `msj` por la frase siguiente.
+2. Cada salto (espacio, el botón `Fire1`) cambia `text_box` por la frase siguiente.
 3. El salto que sigue a la última frase apaga el `Canvas`, esconde `objeto` si estaba visible y devuelve el tiempo a 1.
 
-El punto de guardado usa el mismo cuadro, con una pregunta. `yes` y `no` salen debajo de `msj`. La manita (el hijo `manita`) marca la opción y empieza en `yes`. La flecha izquierda la deja en `yes` y la derecha en `no`. El salto confirma. `yes` sobreescribe el archivo elegido y cambia el texto a `Game Saved.`; el salto siguiente cierra. `no` cierra sin guardar.
+El punto de guardado usa el mismo cuadro, con una pregunta. `yes` y `no` salen debajo del texto. La manita (el hijo `manita`) marca la opción y empieza en `yes`. La flecha izquierda la deja en `yes` y la derecha en `no`. El salto confirma. `yes` sobreescribe el archivo elegido y cambia el texto a `Game Saved.`; el salto siguiente cierra. `no` cierra sin guardar.
 
 Mientras el cuadro está abierto, `DialogueBox.IsOpen` es cierto. `Player` y `GunController` no leen input en ese rato, así que el salto que pasa de frase no hace brincar a Quote.
 
@@ -25,5 +31,6 @@ Mientras el cuadro está abierto, `DialogueBox.IsOpen` es cierto. `Player` y `Gu
 | `TreasureChest` | `opened the treatuse chest.` y después `Obtained the ` más `itemName` | el cofre se queda en `CofreAbierto` (el dibujo abierto, sin el rosa de fondo). En la segunda frase muestra `itemSprite` en `objeto` |
 | `HeartComputer` | `life refilled` | la vida actual vuelve al máximo. La computadora se queda y se puede usar otra vez |
 | `SavePoint` | `Do you want to save`, con `yes` y `no` | `yes` sobreescribe el archivo elegido (escena, lugar, vida, armas y lo recogido), muestra `Game Saved.` y el salto siguiente cierra. `no` cierra. El disquete se queda |
+| `Player` (Game Over) | `GAME OVER` (`gameOverLines`) | cuando la vida llega a 0 el jugador se esconde, explota (`explosionPrefab`, suena `deathSound`), pasan `deathDelay` segundos y sale el cuadro. Al cerrarlo se carga `titleScene` (`Titulo`). Mientras tanto `Player.IsDead` es cierto y ni `GunController` ni `Door` hacen nada |
 
 `itemName` e `itemSprite` se llenan en el cofre de la escena, no en el prefab.

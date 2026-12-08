@@ -9,7 +9,7 @@ Antes de reconstruir padres, interfaces o quién hace daño, lee `Docs/herencia.
 
 ```
 Entity : MonoBehaviour          salud
-├── Player
+├── Player Die: se esconde, explota, abre DialogueBox con GAME OVER y al cerrar carga Titulo
 └── Enemy : IHittable           recibe balas y suelta tres círculos en el sprite; Die reproduce deathSound, suelta experiencia, a veces un corazón, y FinishDeath hace SetActive(false). Mannan no se apaga. SeesPlayer y sightDistance viven aquí
     ├── BatBehaviour           movimiento del murciélago
     │   └── BatBlackBehaviour  idle hasta ver al jugador; entonces fly, el mismo vuelo y un infinito de ancho width. Vida 4

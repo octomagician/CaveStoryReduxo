@@ -1,9 +1,22 @@
 ﻿using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Controller2D))]
 public class Player : Entity {
+
+	[Header("Game Over")]
+	public GameObject explosionPrefab;
+	public AudioClip deathSound;
+	public float deathDelay = 1.2f; // lo que dura la explosión antes del cuadro
+	public string[] gameOverLines = { "GAME OVER" };
+	public string titleScene = "Titulo";
+
+	// Cierto desde que la vida llega a 0 hasta que carga la escena siguiente.
+	public static bool IsDead { get; private set; }
+
+	bool dead;
 
 	public float maxJumpHeight = 3f;
 	public float minJumpHeight = 1.5f;
@@ -45,6 +58,9 @@ public class Player : Entity {
 
 	public void ApplyDamage(int damage) {
 
+		if(dead)
+			return;
+
 		if(!invincible) {
             SubtractHealth(damage);
             GunController guns = GetComponentInChildren<GunController>();
@@ -61,12 +77,57 @@ public class Player : Entity {
 	protected override void Awake() {
         base.Awake();
         instance = this;
+        dead = false;
+        IsDead = false;
         SaveSlots.Watch(this);
 	}
 
     void OnDestroy()
     {
-        SaveSlots.RememberHealth(this);
+        // con vida 0 no se recuerda nada: el archivo guardado manda
+        if (!dead)
+            SaveSlots.RememberHealth(this);
+    }
+
+    // La vida llegó a 0. Quote explota, el cuadro escribe GAME OVER
+    // y al cerrarlo se vuelve al título.
+    protected override void Die()
+    {
+        if (dead)
+            return;
+
+        dead = true;
+        IsDead = true;
+        StopAllCoroutines(); // el parpadeo de invencible volvería a encender el sprite
+        StartCoroutine(DeathSequence());
+    }
+
+    private IEnumerator DeathSequence()
+    {
+        velocity = Vector3.zero;
+
+        // La cámara es hija del jugador y no es un Renderer: sigue viva.
+        foreach (Renderer drawn in GetComponentsInChildren<Renderer>())
+            drawn.enabled = false;
+        foreach (Collider2D body in GetComponentsInChildren<Collider2D>())
+            body.enabled = false;
+
+        if (explosionPrefab != null)
+            Destroy(Instantiate(explosionPrefab, transform.position, Quaternion.identity), 3f);
+
+        if (Sound.instance != null)
+            Sound.instance.Play(deathSound);
+
+        yield return new WaitForSeconds(deathDelay);
+
+        DialogueBox box = DialogueBox.FindBox();
+        if (box == null || !box.Show(gameOverLines, LeaveAfterGameOver))
+            LeaveAfterGameOver();
+    }
+
+    private void LeaveAfterGameOver()
+    {
+        SceneManager.LoadScene(titleScene);
     }
 
     private void Start()
@@ -84,7 +145,7 @@ public class Player : Entity {
     {
         SaveSlots.Unwatch(this);
 
-		if (DialogueBox.IsOpen)
+		if (dead || DialogueBox.IsOpen)
 			return;
 
 		GetInput ();
