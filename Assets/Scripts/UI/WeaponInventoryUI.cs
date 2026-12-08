@@ -8,9 +8,11 @@ using UnityEngine.UI;
 public class WeaponInventoryUI : MonoBehaviour
 {
     public Transform container; // donde se crean los iconos
-    public float iconSize = 48f; // en píxeles del lienzo 320x240; el sprite original mide 16 (48 = 3 veces)
+    public float iconSize = 16f; // lo ajusta FitToHud al alto de una barra
     public float spacing = 2.25f; // espacio entre las armas no equipadas, en píxeles originales
     public float othersStartX = 53f; // dónde empieza la primera arma no equipada, en píxeles originales desde el borde del icono equipado
+    public RectTransform hud; // imagen de vida y experiencia; las armas se alinean a ella
+    public float hudNativeHeight = 44f; // alto del sprite hp_xp_ui, en píxeles del dibujo
 
     [Header("Balas (TextBox.png)")]
     public Sprite slashSprite; // TextBox_10: "/"
@@ -24,14 +26,22 @@ public class WeaponInventoryUI : MonoBehaviour
     public float ammoBottomY = 8f; // fila de abajo (balas máximas)
 
     private GunController guns;
+    bool laidOut;
     private readonly List<Image> slots = new List<Image>(); // mismo orden que gunsOwned
     const int Columns = 3; // dígitos por fila (hasta 999)
     private readonly Image[] currentImages = new Image[Columns]; // fila de arriba: balas actuales (centenas, decenas, unidades)
     private readonly Image[] maxImages = new Image[Columns]; // fila de abajo: balas máximas
     private RectTransform ammoRoot; // bloque "-- / --" junto a la equipada
 
+    void Awake()
+    {
+        FitToHud();
+    }
+
     void Start()
     {
+        FitToHud();
+
         guns = FindFirstObjectByType<GunController>();
         if (guns == null)
             return;
@@ -45,9 +55,72 @@ public class WeaponInventoryUI : MonoBehaviour
 
     void OnDestroy()
     {
-        if (guns != null)
-            guns.OnGunChanged -= Refresh;
-            guns.OnAmmoChanged -= Refresh;
+        if (guns == null)
+            return;
+
+        guns.OnGunChanged -= Refresh;
+        guns.OnAmmoChanged -= Refresh;
+    }
+
+    // El icono mide lo mismo que una barra, y todo el bloque queda anclado arriba a la izquierda.
+    void FitToHud()
+    {
+        if (laidOut || transform.lossyScale.sqrMagnitude < 0.0001f)
+            return;
+
+        RectTransform canvas = (RectTransform)transform;
+        RectTransform xp = FindRect("XP_bar");
+        RectTransform hp = FindRect("HP_bar");
+        RectTransform level = FindRect("lvl_count");
+        if (xp == null || level == null || container == null)
+            return;
+
+        float top = xp.anchoredPosition.y + xp.rect.height * 0.5f;
+        iconSize = Mathf.Max(16f, xp.rect.height);
+
+        RectTransform weapons = (RectTransform)container;
+        if (weapons.parent != canvas)
+            weapons.SetParent(canvas, false);
+
+        weapons.anchorMin = weapons.anchorMax = new Vector2(0.5f, 0.5f);
+        weapons.pivot = new Vector2(0f, 0f);
+        float left = level.anchoredPosition.x - level.rect.width * 0.5f;
+        weapons.anchoredPosition = new Vector2(left, top + 2f);
+        weapons.sizeDelta = new Vector2(420f, iconSize);
+
+        PinTopLeft(weapons);
+        PinTopLeft(hud);
+        PinTopLeft(xp);
+        PinTopLeft(hp);
+        PinTopLeft(level);
+        PinTopLeft(FindRect("hp_digit_1"));
+        PinTopLeft(FindRect("hp_digit_2"));
+        laidOut = true;
+    }
+
+    // Ancla al borde superior izquierdo sin mover lo que ya se ve.
+    static void PinTopLeft(RectTransform rect)
+    {
+        if (rect == null)
+            return;
+
+        Vector2 size = rect.rect.size;
+        Vector3 worldCenter = rect.TransformPoint(rect.rect.center);
+        rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = size;
+        rect.position = worldCenter;
+    }
+
+    RectTransform FindRect(string objectName)
+    {
+        foreach (RectTransform rect in GetComponentsInChildren<RectTransform>(true))
+        {
+            if (rect.gameObject.name == objectName)
+                return rect;
+        }
+
+        return null;
     }
 
     // un icono por cada arma que tiene el jugador

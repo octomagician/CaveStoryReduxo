@@ -25,7 +25,7 @@ System.Object
         ├── Entity                          Assets/Scripts/AI/Entity.cs
         │   │   salud: maxHealth, health, Health, AddHealth, SubtractHealth, IncreaseMaxHealth, RefillHealth, Restore, Die
         │   ├── Player                      Assets/Scripts/Player/Player.cs
-        │   │       también usa esa salud. Exige Controller2D en el mismo objeto.
+        │   │       también usa esa salud. Exige Controller2D en el mismo objeto. Empieza con 6. Cada cápsula suma 3 al máximo y a la vida actual.
         │   └── Enemy : IHittable           Assets/Scripts/AI/Enemy.cs
         │       │   recibe balas: OnHit resta projectile.damage, muestra un letrero -N en el impacto
         │       │   y suelta tres círculos en el centro del sprite
@@ -109,7 +109,9 @@ System.Object
         ├── MapBackground                   Assets/Scripts/World/MapBackground.cs
         │       repite la imagen de fondo de la cueva y la mueve a la mitad de la velocidad de la cámara.
         ├── WeaponInventoryUI               Assets/Scripts/UI/WeaponInventoryUI.cs
-        │       fila de iconos de las armas (Gun.inventoryIcon) arriba a la izquierda. Vive en el prefab WeaponInventoryCanvas y se actualiza con GunController.OnGunChanged.
+        │       fila de iconos de las armas (Gun.inventoryIcon) encima de las barras. Vive en el prefab WeaponInventoryCanvas. Cada icono mide lo mismo que una barra, y el bloque queda anclado arriba a la izquierda. Se actualiza con GunController.OnGunChanged.
+        ├── StatusHud                       Assets/Scripts/UI/StatusHud.cs
+        │       en el mismo canvas. HP_bar y XP_bar son sliders. lvl_count, hp_digit_1 y hp_digit_2 son sprites numbers_0 a numbers_9: nivel del arma equipada y la vida en dos dígitos.
         ├── TitleMenu                       Assets/Scripts/UI/TitleMenu.cs
         │       en la escena Titulo. «continue» o «new game», y después file 1, file 2 o file 3. La manita del guardado marca la opción.
         ├── DialogueBox                     Assets/Scripts/UI/DialogueBox.cs

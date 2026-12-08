@@ -3,10 +3,11 @@ using UnityEngine.SceneManagement;
 
 public class Entity : MonoBehaviour {
 
-    public int maxHealth = 5;
+    public int maxHealth = 6;
     private int health; // Vida actual
 
     public int Health { get { return health; } }
+    public event System.Action OnHealthChanged;
 
     protected virtual void Awake()
     {
@@ -32,6 +33,7 @@ public class Entity : MonoBehaviour {
     public void RefillHealth()
     {
         health = maxHealth;
+        OnHealthChanged?.Invoke();
     }
 
     // Al continuar, la vida guardada reemplaza la del prefab.
@@ -39,6 +41,7 @@ public class Entity : MonoBehaviour {
     {
         maxHealth = Mathf.Max(1, maximum);
         health = Mathf.Clamp(current, 1, maxHealth);
+        OnHealthChanged?.Invoke();
     }
 
     protected virtual void Die()
@@ -57,6 +60,8 @@ public class Entity : MonoBehaviour {
         {
             health = maxHealth;
         }
+
+        OnHealthChanged?.Invoke();
     }
 
     private void ModHealth(int m)

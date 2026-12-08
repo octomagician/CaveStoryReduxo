@@ -35,6 +35,6 @@ Surface : MonoBehaviour, IHittable
 Gun : ScriptableObject
 ```
 
-El resto de los scripts cuelgan directo de `MonoBehaviour` y no tienen hijos: `ContactHazard`, `Controller2D`, `GunController`, `ObjectPoolManager`, `PoolableParticleSystem`, `PoolableAnimator`, `ExperienceDrop`, `HeartDrop`, `Sound`, `DamagePopup`, `Door`, `PlayerArrival`, `MapBackground`, `WeaponInventoryUI`, `TitleMenu`, `DialogueBox`, `LifeCapsule`, `KeyItem`, `TreasureChest`, `HeartComputer`, `SavePoint`. `SaveSlots` es estático, como `General`: tres archivos en PlayerPrefs. `VisitedSeptima` pasa a true al cargar SeptimaCueva y se escribe con el archivo. Cómo se añade un efecto está en la regla `sonidos`. La cámara no tiene script: es hija del jugador.
+El resto de los scripts cuelgan directo de `MonoBehaviour` y no tienen hijos: `ContactHazard`, `Controller2D`, `GunController`, `ObjectPoolManager`, `PoolableParticleSystem`, `PoolableAnimator`, `ExperienceDrop`, `HeartDrop`, `Sound`, `DamagePopup`, `Door`, `PlayerArrival`, `MapBackground`, `WeaponInventoryUI`, `StatusHud`, `TitleMenu`, `DialogueBox`, `LifeCapsule`, `KeyItem`, `TreasureChest`, `HeartComputer`, `SavePoint`. `SaveSlots` es estático, como `General`: tres archivos en PlayerPrefs. `VisitedSeptima` pasa a true al cargar SeptimaCueva y se escribe con el archivo. Cómo se añade un efecto está en la regla `sonidos`. La cámara no tiene script: es hija del jugador.
 
 `ContactHazard` no hereda de `Enemy`. También lo usa el tilemap `Hazards`. `IHittable` lo implementan `Enemy` y `Surface`.
