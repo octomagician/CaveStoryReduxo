@@ -12,10 +12,15 @@ public class BalrogBehaviour : Enemy
     public float chargeSpeed = 5f;
     public Sprite jumpSprite;
     public AudioClip jumpSound;
+    public GameObject shotPrefab;
+    public float shotSpeed = 5f;
+    public float shotCooldown = 1.5f;
 
     const int chargesPerCycle = 3;
     const float recoverTime = 1;
     const float maxChargeTime = 3;
+    const float shakeDuration = 0.45f;
+    const int shakePixels = 2;
 
     Collider2D bodyCollider;
     int chargesDone;
@@ -25,6 +30,8 @@ public class BalrogBehaviour : Enemy
     float recoverTimer;
     float chargeDir = -1f;
     float chargeTime;
+    float shakeTimer;
+    float shotTimer;
 
     protected override void Awake()
     {
@@ -49,6 +56,8 @@ public class BalrogBehaviour : Enemy
             player = Player.instance;
         if (player == null || rigidBody == null)
             return;
+
+        TickShot();
 
         if (stomping)
         {
@@ -90,13 +99,55 @@ public class BalrogBehaviour : Enemy
 
     protected virtual void LateUpdate()
     {
-        if (spriteRenderer == null)
+        if (spriteRenderer != null)
+        {
+            if (charging)
+                spriteRenderer.flipX = chargeDir > 0f;
+            else
+                LookAtPlayer();
+        }
+
+        ApplyShake();
+    }
+
+    void OnDisable()
+    {
+        shakeTimer = 0f;
+        ResetCamera();
+    }
+
+    void TickShot()
+    {
+        if (shotPrefab == null || !started)
             return;
 
-        if (charging)
-            spriteRenderer.flipX = chargeDir > 0f;
-        else
-            LookAtPlayer();
+        if (shotTimer > 0f)
+        {
+            shotTimer -= Time.deltaTime;
+            return;
+        }
+
+        if (!SeesPlayer())
+            return;
+
+        Fire();
+    }
+
+    void Fire()
+    {
+        shotTimer = shotCooldown;
+        if (player == null)
+            return;
+
+        Vector2 origin = spriteRenderer != null ? (Vector2)spriteRenderer.bounds.center : transform.position;
+        Vector2 toPlayer = (Vector2)player.transform.position - origin;
+        if (toPlayer.sqrMagnitude < 0.001f)
+            return;
+
+        GameObject shot = Instantiate(shotPrefab, origin, Quaternion.identity);
+        BasuShot bullet = shot.GetComponent<BasuShot>();
+        if (bullet != null)
+            bullet.Launch(toPlayer.normalized, shotSpeed);
     }
 
     void LookAtPlayer()
@@ -160,6 +211,7 @@ public class BalrogBehaviour : Enemy
         stomping = false;
         chargesDone = 0;
         recoverTimer = recoverTime;
+        shakeTimer = shakeDuration;
         StopHorizontal();
         PlayWalk();
     }
@@ -203,6 +255,37 @@ public class BalrogBehaviour : Enemy
         Bounds bounds = bodyCollider.bounds;
         Vector2 origin = new Vector2(bounds.center.x, bounds.min.y + 0.02f);
         return Physics2D.Raycast(origin, Vector2.down, 0.08f, obstacleMask);
+    }
+
+    void ApplyShake()
+    {
+        Camera cam = Camera.main;
+        if (cam == null)
+            return;
+
+        if (shakeTimer <= 0f)
+            return;
+
+        shakeTimer -= Time.deltaTime;
+        if (shakeTimer <= 0f)
+        {
+            ResetCamera();
+            return;
+        }
+
+        float pixel = 1f / 16f;
+        float x = Random.Range(-shakePixels, shakePixels + 1) * pixel;
+        float y = Random.Range(-shakePixels, shakePixels + 1) * pixel;
+        cam.transform.localPosition = new Vector3(x, y, cam.transform.localPosition.z);
+    }
+
+    void ResetCamera()
+    {
+        Camera cam = Camera.main;
+        if (cam == null)
+            return;
+
+        cam.transform.localPosition = new Vector3(0f, 0f, cam.transform.localPosition.z);
     }
 
     bool WallAhead(float direction)

@@ -12,6 +12,7 @@ public class Enemy : Entity, IHittable
 
     protected Player player;
     protected LayerMask obstacleMask;
+    bool dead;
 
     protected override void Awake()
     {
@@ -47,8 +48,11 @@ public class Enemy : Entity, IHittable
     }
 
     // función para cuando una bala toca el collider
-    public void OnHit(Vector3 position, Projectile projectile)
+    public virtual void OnHit(Vector3 position, Projectile projectile)
     {
+        if (dead)
+            return;
+
         DamagePopup.Show(position, projectile.damage);
         ShowHitCaret();
         SubtractHealth(projectile.damage); // cada proyectil tiene cierto daño
@@ -67,11 +71,21 @@ public class Enemy : Entity, IHittable
 
     protected override void Die()
     {
+        if (dead)
+            return;
+
+        dead = true;
         Sound.instance.Play(deathSound);
         base.Die();
         DropExperience();
         DropHeart();
-        gameObject.SetActive(false); // desactiva al enemigo
+        FinishDeath();
+    }
+
+    // El cierre habitual apaga al enemigo. Mannan se queda en el sitio.
+    protected virtual void FinishDeath()
+    {
+        gameObject.SetActive(false);
     }
 
     // 1 de cada 7 suelta CorazonVida. Si faltan más de 1 de vida, además 1 de cada 5 suelta Corazones.

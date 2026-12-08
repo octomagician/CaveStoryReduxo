@@ -239,7 +239,7 @@ MonoBehaviour:
   sightDistance: 6
   shotPrefab: {fileID: 491001, guid: b91964f23b314388ba53ad01d71f7e26, type: 3}
   shotSpeed: 3
-  shotCooldown: 1.4
+  shotCooldown: 4
 
 --- !u!114 &630008
 MonoBehaviour:

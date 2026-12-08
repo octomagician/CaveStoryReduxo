@@ -4,8 +4,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Tres archivos en PlayerPrefs. El título elige cuál se juega.
-// El disquete sobreescribe ese archivo: escena, lugar, vida, armas y lo recogido.
+// El disquete sobreescribe ese archivo: escena, lugar, vida, armas, lo recogido y VisitedSeptima.
 // La partida en curso vive en memoria para cruzar puertas. PlayerPrefs solo cambia al guardar.
+// VisitedSeptima pasa a true la primera vez que carga SeptimaCueva.
 public static class SaveSlots
 {
     public const int Count = 3;
@@ -26,6 +27,8 @@ public static class SaveSlots
     static Player arriving;
     static GunController arrivingGuns;
     static readonly HashSet<string> taken = new HashSet<string>();
+
+    public static bool VisitedSeptima { get; private set; }
 
     public struct SlotInfo
     {
@@ -64,6 +67,7 @@ public static class SaveSlots
         hasGuns = false;
         placeOnArrive = false;
         taken.Clear();
+        VisitedSeptima = false;
         SceneManager.LoadScene(scene);
         return true;
     }
@@ -82,6 +86,7 @@ public static class SaveSlots
         bodyMax = PlayerPrefs.GetInt(Key(slot, "maxHealth"), bodyHealth);
         LoadGuns(slot);
         LoadTaken(slot);
+        VisitedSeptima = PlayerPrefs.GetInt(Key(slot, "septima"), 0) == 1;
         continuePosition = new Vector2(
             PlayerPrefs.GetFloat(Key(slot, "x")),
             PlayerPrefs.GetFloat(Key(slot, "y")));
@@ -240,6 +245,7 @@ public static class SaveSlots
         }
 
         PlayerPrefs.SetString(Key(slot, "taken"), JoinTaken());
+        PlayerPrefs.SetInt(Key(slot, "septima"), VisitedSeptima ? 1 : 0);
         PlayerPrefs.Save();
     }
 
@@ -293,6 +299,27 @@ public static class SaveSlots
         }
 
         PlayerPrefs.Save();
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetSeptima()
+    {
+        VisitedSeptima = false;
+    }
+
+    // La primera carga de SeptimaCueva deja la marca. Awake de esa escena ya corrió.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void WatchSeptima()
+    {
+        SceneManager.sceneLoaded -= NoteSeptima;
+        SceneManager.sceneLoaded += NoteSeptima;
+        NoteSeptima(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+    }
+
+    static void NoteSeptima(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == "SeptimaCueva")
+            VisitedSeptima = true;
     }
 
     static string Key(int slot, string field)

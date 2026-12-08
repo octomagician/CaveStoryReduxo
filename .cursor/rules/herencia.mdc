@@ -10,15 +10,19 @@ Antes de reconstruir padres, interfaces o quién hace daño, lee `Docs/herencia.
 ```
 Entity : MonoBehaviour          salud
 ├── Player
-└── Enemy : IHittable           recibe balas y suelta tres círculos en el sprite; Die reproduce deathSound, suelta experiencia, a veces un corazón, y hace SetActive(false). SeesPlayer y sightDistance viven aquí
+└── Enemy : IHittable           recibe balas y suelta tres círculos en el sprite; Die reproduce deathSound, suelta experiencia, a veces un corazón, y FinishDeath hace SetActive(false). Mannan no se apaga. SeesPlayer y sightDistance viven aquí
     ├── BatBehaviour           movimiento del murciélago
-    │   └── BatBlackBehaviour  el mismo vuelo, y de lado a lado: el recorrido es un infinito
-    ├── MannanBehaviour        quieto. Si ve al jugador, dispara MannanShot (BasuShot)
-    ├── BalrogBehaviour        tres embestidas y un pisotón. 2 s entre embestidas. Walk en la carrera, cuadro de salto en el brinco
+    │   └── BatBlackBehaviour  idle hasta ver al jugador; entonces fly, el mismo vuelo y un infinito de ancho width. Vida 4
+    ├── MannanBehaviour        idle hasta ver al jugador. shot cada 4 s, con el mismo flipX. Con vida 0 se queda en dead y ya no recibe golpes
+    ├── BalrogBehaviour        tres embestidas y un pisotón. 2 s entre embestidas. Al caer, tiembla la cámara. Walk en la carrera, cuadro de salto en el brinco. En OctavaCueva: vida 120, corre a 5.5 y dispara BasuShot
     ├── FollowerBehaviour      mira al jugador y lo sigue. flies: si vuela, si no brinca. El prefab Critter usa esta clase con flies en falso
     │   ├── EggCritterBehaviour  flies no. Más vida, más vista y un salto más alto
     │   ├── BeetleBehaviour      flies sí. Si ve al jugador, animación Alert
-    │   └── BasuBehaviour        flies sí. Se queda a attackDistance y dispara BasuShot
+    │   ├── BasuBehaviour        flies sí. Se queda a attackDistance y dispara BasuShot
+    │   ├── JellyBehaviour       Idle 3 veces, flipX, otras 3. Solo si VisitedSeptima
+    │   ├── KuraraBehaviour      Idle al perseguir. attack mientras no ve al jugador. Solo si VisitedSeptima
+    │   └── PowerCritterBehaviour idle hasta ver al jugador. jump, luego fly 3 s hacia él, cae, espera 3 s y repite. Vida 16
+        └── AquaCritterBehaviour el mismo ciclo. Vida 6, salto 4, avance 2.2
     └── WalkerBehaviour        velocidad y vuelta al topar con un muro. No voltea el sprite
         └── WalkGazeBehaviour   la mirada sigue la caminata y solo cambia al dar la vuelta
             ├── BastlBehaviour
@@ -31,6 +35,6 @@ Surface : MonoBehaviour, IHittable
 Gun : ScriptableObject
 ```
 
-El resto de los scripts cuelgan directo de `MonoBehaviour` y no tienen hijos: `ContactHazard`, `Controller2D`, `GunController`, `ObjectPoolManager`, `PoolableParticleSystem`, `PoolableAnimator`, `ExperienceDrop`, `HeartDrop`, `Sound`, `DamagePopup`, `Door`, `PlayerArrival`, `MapBackground`, `WeaponInventoryUI`, `TitleMenu`, `DialogueBox`, `LifeCapsule`, `KeyItem`, `TreasureChest`, `HeartComputer`, `SavePoint`. `SaveSlots` es estático, como `General`: tres archivos en PlayerPrefs. Cómo se añade un efecto está en la regla `sonidos`. La cámara no tiene script: es hija del jugador.
+El resto de los scripts cuelgan directo de `MonoBehaviour` y no tienen hijos: `ContactHazard`, `Controller2D`, `GunController`, `ObjectPoolManager`, `PoolableParticleSystem`, `PoolableAnimator`, `ExperienceDrop`, `HeartDrop`, `Sound`, `DamagePopup`, `Door`, `PlayerArrival`, `MapBackground`, `WeaponInventoryUI`, `TitleMenu`, `DialogueBox`, `LifeCapsule`, `KeyItem`, `TreasureChest`, `HeartComputer`, `SavePoint`. `SaveSlots` es estático, como `General`: tres archivos en PlayerPrefs. `VisitedSeptima` pasa a true al cargar SeptimaCueva y se escribe con el archivo. Cómo se añade un efecto está en la regla `sonidos`. La cámara no tiene script: es hija del jugador.
 
 `ContactHazard` no hereda de `Enemy`. También lo usa el tilemap `Hazards`. `IHittable` lo implementan `Enemy` y `Surface`.
