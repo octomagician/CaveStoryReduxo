@@ -9,6 +9,12 @@ public class BatBlackBehaviour : BatBehaviour
     bool flying;
     Animator animator;
 
+    protected override void Awake()
+    {
+        life = 4;
+        base.Awake();
+    }
+
     protected override void Start()
     {
         base.Start();

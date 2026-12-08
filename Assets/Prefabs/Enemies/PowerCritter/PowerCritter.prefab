@@ -178,14 +178,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f8c2a1e9b7d4c6a8e0f3b5d7c1a9e24, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 8
+  maxHealth: 16
   experienceDropPrefab: {fileID: 510001, guid: 6f1d9c2a8b4e4d7c9a0e5b3f71c8d264, type: 3}
   smallHeartPrefab: {fileID: 550001, guid: 7eb7bc1d1f5646c9b828d08ff3307fd1, type: 3}
   bigHeartPrefab: {fileID: 560001, guid: 2dbbd25ce35a44b0864491d48336e639, type: 3}
   deathSound: {fileID: 8300000, guid: 4318a7cdfd7ea424ab8207f9f5092f41, type: 3}
   hitCaretTag: particle_enemyhit
   sightDistance: 8
-  life: 8
+  life: 16
   jumpSpeed: 7
   hopSpeed: 2.5
   jumpSprite: {fileID: 21300004, guid: 80e11c3b4e7ab264aa7941fdb72907fd, type: 3}

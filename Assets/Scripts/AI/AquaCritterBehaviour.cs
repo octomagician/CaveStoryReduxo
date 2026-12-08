@@ -5,7 +5,7 @@ public class AquaCritterBehaviour : PowerCritterBehaviour
 {
     protected override void ApplyStats()
     {
-        life = 3;
+        life = 6;
         flies = false;
         sightDistance = 8f;
         hopSpeed = 2.2f;

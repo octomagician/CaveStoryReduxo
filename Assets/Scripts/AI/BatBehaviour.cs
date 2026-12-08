@@ -10,7 +10,7 @@ public class BatBehaviour : Enemy {
     protected float verticalSpeed;
     bool goingUp;
 
-    private int life = 2;
+    protected int life = 2;
     protected float range = 1.5f;
     private float minSpeed = 1f;
     private float maxSpeed = 2.5f;

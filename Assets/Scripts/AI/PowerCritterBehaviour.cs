@@ -23,7 +23,7 @@ public class PowerCritterBehaviour : FollowerBehaviour
 
     protected virtual void ApplyStats()
     {
-        life = 8;
+        life = 16;
         flies = false;
         sightDistance = 8f;
         hopSpeed = 2.5f;

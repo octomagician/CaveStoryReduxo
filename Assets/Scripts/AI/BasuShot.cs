@@ -8,16 +8,40 @@ public class BasuShot : MonoBehaviour
     float life = 2.5f;
     LayerMask obstacles;
     bool launched;
+    bool matchFace;
+    bool faceRight;
+    SpriteRenderer spriteRenderer;
 
     void Awake()
     {
         obstacles = LayerMask.GetMask("Obstacles");
+        spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
     public void Launch(Vector2 direction, float speed)
     {
         velocity = direction * speed;
         launched = true;
+    }
+
+    // El dibujo mira a un lado. flipX se vuelve a poner después del Animator.
+    public void Face(bool flipX)
+    {
+        matchFace = true;
+        faceRight = flipX;
+        ApplyFace();
+    }
+
+    void LateUpdate()
+    {
+        if (matchFace)
+            ApplyFace();
+    }
+
+    void ApplyFace()
+    {
+        if (spriteRenderer != null)
+            spriteRenderer.flipX = faceRight;
     }
 
     void Update()

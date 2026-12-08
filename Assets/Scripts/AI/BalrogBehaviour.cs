@@ -12,6 +12,9 @@ public class BalrogBehaviour : Enemy
     public float chargeSpeed = 5f;
     public Sprite jumpSprite;
     public AudioClip jumpSound;
+    public GameObject shotPrefab;
+    public float shotSpeed = 5f;
+    public float shotCooldown = 1.5f;
 
     const int chargesPerCycle = 3;
     const float recoverTime = 1;
@@ -28,6 +31,7 @@ public class BalrogBehaviour : Enemy
     float chargeDir = -1f;
     float chargeTime;
     float shakeTimer;
+    float shotTimer;
 
     protected override void Awake()
     {
@@ -52,6 +56,8 @@ public class BalrogBehaviour : Enemy
             player = Player.instance;
         if (player == null || rigidBody == null)
             return;
+
+        TickShot();
 
         if (stomping)
         {
@@ -108,6 +114,40 @@ public class BalrogBehaviour : Enemy
     {
         shakeTimer = 0f;
         ResetCamera();
+    }
+
+    void TickShot()
+    {
+        if (shotPrefab == null || !started)
+            return;
+
+        if (shotTimer > 0f)
+        {
+            shotTimer -= Time.deltaTime;
+            return;
+        }
+
+        if (!SeesPlayer())
+            return;
+
+        Fire();
+    }
+
+    void Fire()
+    {
+        shotTimer = shotCooldown;
+        if (player == null)
+            return;
+
+        Vector2 origin = spriteRenderer != null ? (Vector2)spriteRenderer.bounds.center : transform.position;
+        Vector2 toPlayer = (Vector2)player.transform.position - origin;
+        if (toPlayer.sqrMagnitude < 0.001f)
+            return;
+
+        GameObject shot = Instantiate(shotPrefab, origin, Quaternion.identity);
+        BasuShot bullet = shot.GetComponent<BasuShot>();
+        if (bullet != null)
+            bullet.Launch(toPlayer.normalized, shotSpeed);
     }
 
     void LookAtPlayer()
