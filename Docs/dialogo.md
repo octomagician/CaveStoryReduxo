@@ -27,7 +27,8 @@ Mientras el cuadro está abierto, `DialogueBox.IsOpen` es cierto. `Player` y `Gu
 | Objeto | Frases | Al cerrar |
 |---|---|---|
 | `LifeCapsule` | las dos cadenas de su componente | sube la vida máxima y se destruye |
-| `KeyItem` | `obtained a Key.` | suena `pickupSound` al abrir y, al cerrar, la llave se destruye. El guardado no está |
+| `KeyItem` | `obtained a Key.` | suena `pickupSound` al abrir y, al cerrar, anota la llave, guarda su `keyId` y se destruye. El disquete lo escribe en `file.N.keys` |
+| `Door` con `keyId` | `opened the door.` o `couldn't open the door.` | cerrada se ve `PuertaCerrada` y abierta `Puerta_0`. Con esa llave, al cerrar el cuadro la puerta queda abierta y la llave se gasta. Sin ella, no pasa nada. Ya abierta, abajo cruza sin cuadro |
 | `TreasureChest` | `opened the treatuse chest.` y después `Obtained the ` más `itemName` | el cofre se queda en `CofreAbierto` (el dibujo abierto, sin el rosa de fondo). En la segunda frase muestra `itemSprite` en `objeto`. Si el cofre tiene `grantGun`, esa arma se puede usar desde ese momento. El nombre queda en `file.N.weapons` al guardar |
 | `HeartComputer` | `life refilled` | la vida actual vuelve al máximo. La computadora se queda y se puede usar otra vez |
 | `SavePoint` | `Do you want to save`, con `yes` y `no` | `yes` sobreescribe el archivo elegido (escena, lugar, vida, armas, lo recogido y la hora), muestra `Game Saved.` y el salto siguiente cierra. `no` cierra. El disquete se queda |

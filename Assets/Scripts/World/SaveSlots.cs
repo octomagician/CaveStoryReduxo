@@ -5,9 +5,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Tres archivos en PlayerPrefs. El título elige cuál se juega.
-// El disquete sobreescribe ese archivo: escena, lugar, vida, armas, lo recogido, la hora y VisitedSeptima.
+// El disquete sobreescribe ese archivo: escena, lugar, vida, armas, lo recogido, la llave, la hora y VisitedSeptima.
 // La partida en curso vive en memoria para cruzar puertas. PlayerPrefs solo cambia al guardar.
 // Las armas de cofre viven en file.N.weapons. Sin ese nombre, GunController no las equipa.
+// Cada llave vive en file.N.keys, por su keyId. Sin ese nombre, esa puerta no abre y el icono no sale.
 // VisitedSeptima pasa a true la primera vez que carga SeptimaCueva.
 public static class SaveSlots
 {
@@ -31,8 +32,12 @@ public static class SaveSlots
     static GunController arrivingGuns;
     static readonly HashSet<string> taken = new HashSet<string>();
     static readonly HashSet<string> weapons = new HashSet<string>();
+    static readonly HashSet<string> keys = new HashSet<string>();
 
     public static event System.Action WeaponUnlocked;
+    public static event System.Action KeyGranted;
+
+    public static bool HasKey => keys.Count > 0;
 
     public static bool VisitedSeptima { get; private set; }
 
@@ -99,6 +104,7 @@ public static class SaveSlots
         placeOnArrive = false;
         taken.Clear();
         weapons.Clear();
+        keys.Clear();
         VisitedSeptima = false;
         sealing = true;
         SceneManager.LoadScene(scene);
@@ -120,6 +126,7 @@ public static class SaveSlots
         LoadGuns(slot);
         LoadTaken(slot);
         LoadWeapons(slot);
+        LoadKeys(slot);
         VisitedSeptima = PlayerPrefs.GetInt(Key(slot, "septima"), 0) == 1;
         continuePosition = new Vector2(
             PlayerPrefs.GetFloat(Key(slot, "x")),
@@ -249,6 +256,29 @@ public static class SaveSlots
         WeaponUnlocked?.Invoke();
     }
 
+    // La llave la entrega KeyItem. Vale en esta partida al momento; el disquete la escribe en PlayerPrefs.
+    public static void GrantKey(string id)
+    {
+        if (string.IsNullOrEmpty(id) || !keys.Add(id))
+            return;
+
+        KeyGranted?.Invoke();
+    }
+
+    public static bool HoldsKey(string id)
+    {
+        return !string.IsNullOrEmpty(id) && keys.Contains(id);
+    }
+
+    // La puerta se queda con ella. El icono se apaga si no queda otra.
+    public static void SpendKey(string id)
+    {
+        if (string.IsNullOrEmpty(id) || !keys.Remove(id))
+            return;
+
+        KeyGranted?.Invoke();
+    }
+
     // Escena y ruta del objeto. Sirve para no volver a abrir el mismo cofre o cápsula.
     public static string WorldId(Component component)
     {
@@ -308,6 +338,8 @@ public static class SaveSlots
 
         PlayerPrefs.SetString(Key(slot, "taken"), JoinTaken());
         PlayerPrefs.SetString(Key(slot, "weapons"), JoinWeapons());
+        PlayerPrefs.SetString(Key(slot, "keys"), JoinSet(keys));
+        PlayerPrefs.SetInt(Key(slot, "key"), keys.Count > 0 ? 1 : 0);
         PlayerPrefs.SetString(Key(slot, "savedAt"), DateTime.Now.ToString("o", CultureInfo.InvariantCulture));
         PlayerPrefs.SetInt(Key(slot, "septima"), VisitedSeptima ? 1 : 0);
         PlayerPrefs.Save();
@@ -344,6 +376,15 @@ public static class SaveSlots
     static void LoadWeapons(int slot)
     {
         ReadWeapons(slot, weapons);
+    }
+
+    static void LoadKeys(int slot)
+    {
+        keys.Clear();
+        AddNames(keys, PlayerPrefs.GetString(Key(slot, "keys"), ""));
+        // Un guardado de cuando solo había una llave, la de CuartaCueva.
+        if (keys.Count == 0 && PlayerPrefs.GetInt(Key(slot, "key"), 0) == 1)
+            keys.Add("CuartaCueva");
     }
 
     // La lista guardada, más el cofre que un archivo viejo ya abrió sin anotar el arma.
@@ -465,6 +506,7 @@ public static class SaveSlots
     {
         VisitedSeptima = false;
         weapons.Clear();
+        keys.Clear();
     }
 
     // La primera carga de SeptimaCueva deja la marca. Awake de esa escena ya corrió.

@@ -75,14 +75,17 @@ public class FollowerBehaviour : Enemy
     void Hop()
     {
         bool grounded = IsGrounded();
-        bool inAir = !grounded || rigidBody.linearVelocity.y > 0.1f;
+        // Al despegar el rayo sigue tocando el suelo y la velocidad es la del salto.
+        // La junta de un tile empuja mucho menos: eso ya es haber aterrizado.
+        bool launching = grounded && rigidBody.linearVelocity.y > jumpSpeed * 0.5f;
+        bool inAir = !grounded || launching;
 
-        if (grounded && rigidBody.linearVelocity.y <= 0.05f && SeesPlayer())
+        if (grounded && !launching && SeesPlayer())
         {
             if (hopTimer > 0f)
             {
                 hopTimer -= Time.deltaTime;
-                rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
+                Settle();
             }
             else
             {
@@ -98,7 +101,7 @@ public class FollowerBehaviour : Enemy
         }
         else if (!inAir)
         {
-            rigidBody.linearVelocity = new Vector2(0f, rigidBody.linearVelocity.y);
+            Settle();
         }
 
         if (inAir)
@@ -148,10 +151,23 @@ public class FollowerBehaviour : Enemy
         rigidBody.linearVelocity = direction * hopSpeed;
     }
 
+    // Quita el avance y la subida que deja una junta. La caída sigue, para apoyar los pies.
+    void Settle()
+    {
+        rigidBody.linearVelocity = new Vector2(0f, Mathf.Min(0f, rigidBody.linearVelocity.y));
+    }
+
     bool IsGrounded()
     {
         Bounds bounds = bodyCollider.bounds;
-        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y + 0.02f);
-        return Physics2D.Raycast(origin, Vector2.down, 0.08f, obstacleMask);
+        float y = bounds.min.y + 0.12f;
+        float distance = 0.2f;
+        float inset = 0.05f;
+
+        if (Physics2D.Raycast(new Vector2(bounds.center.x, y), Vector2.down, distance, obstacleMask))
+            return true;
+        if (Physics2D.Raycast(new Vector2(bounds.min.x + inset, y), Vector2.down, distance, obstacleMask))
+            return true;
+        return Physics2D.Raycast(new Vector2(bounds.max.x - inset, y), Vector2.down, distance, obstacleMask);
     }
 }

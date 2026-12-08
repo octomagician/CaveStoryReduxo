@@ -242,10 +242,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.23529412
-    y: 0.11312849
-    width: 0.4278075
-    height: 0.3351955
+    x: 0
+    y: 0
+    width: 1
+    height: 1
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -389,6 +389,10 @@ PrefabInstance:
     - target: {fileID: 590002, guid: c1566cab0f6140c5b85dbe91ccf8a2d8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 590006, guid: c1566cab0f6140c5b85dbe91ccf8a2d8, type: 3}
+      propertyPath: keyId
+      value: CuartaCueva
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -31093,7 +31097,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4313043022130892, guid: aa158a16c80a990459ced86395423056, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 280.9
       objectReference: {fileID: 0}
     - target: {fileID: 4313043022130892, guid: aa158a16c80a990459ced86395423056, type: 3}
       propertyPath: m_LocalPosition.y
@@ -31110,6 +31114,10 @@ PrefabInstance:
     - target: {fileID: 114012368067618836, guid: aa158a16c80a990459ced86395423056, type: 3}
       propertyPath: collisionMask.m_Bits
       value: 9216
+      objectReference: {fileID: 0}
+    - target: {fileID: 212630084877707562, guid: aa158a16c80a990459ced86395423056, type: 3}
+      propertyPath: m_SortingLayer
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 212630084877707562, guid: aa158a16c80a990459ced86395423056, type: 3}
       propertyPath: m_SortingLayerID
@@ -31308,6 +31316,11 @@ MonoBehaviour:
   sceneName: SextaCueva
   spawnName: Spawn_From_Sexta
   open: 1
+  keyId: 
+  openedLine: opened the door.
+  lockedLine: couldn't open the door.
+  closedSprite: {fileID: 0}
+  openSprite: {fileID: 0}
 --- !u!1 &930000011
 GameObject:
   m_ObjectHideFlags: 0
@@ -31401,7 +31414,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Door
   sceneName: QuintaCueva
   spawnName: Spawn_From_Cuarta
-  open: 1
+  open: 0
+  keyId: CuartaCueva
+  openedLine: opened the door.
+  lockedLine: couldn't open the door.
+  closedSprite: {fileID: 21300000, guid: c3a91e7b4d2f48a0b6e5c1d0f7a24836, type: 3}
+  openSprite: {fileID: 21300000, guid: 8c8d7d41b0404a70ad29e2e2c941deac, type: 3}
 --- !u!1001 &947505803
 PrefabInstance:
   m_ObjectHideFlags: 0

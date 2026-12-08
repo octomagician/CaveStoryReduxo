@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // Llave. El jugador, encima de ella, pulsa abajo.
-// El cuadro dice que la recogió y suena pickupSound. Al cerrar, desaparece.
+// El cuadro dice que la recogió y suena pickupSound. Al cerrar, desaparece
+// y el icono a la izquierda del arma equipada se enciende.
 // El flujo del cuadro está en Docs/dialogo.md.
 public class KeyItem : MonoBehaviour
 {
@@ -13,14 +14,19 @@ public class KeyItem : MonoBehaviour
 
     public AudioClip pickupSound;
 
+    [Tooltip("Qué puerta abre. Door_Adelante pide CuartaCueva. Door_Adelante_2 pide QuintaCueva.")]
+    public string keyId;
+
     int overlaps;
     bool used;
 
     void Start()
     {
-        // Guardado, todavía no. Partir de LifeCapsule.Start:
-        // si SaveSlots.IsTaken(SaveSlots.WorldId(this)), esta llave ya se recogió.
-        // used = true y Destroy(gameObject) para que no vuelva a aparecer.
+        if (!SaveSlots.IsTaken(SaveSlots.WorldId(this)))
+            return;
+
+        used = true;
+        Destroy(gameObject);
     }
 
     void Update()
@@ -44,9 +50,8 @@ public class KeyItem : MonoBehaviour
 
     void Collect()
     {
-        // Guardado, todavía no. Partir de LifeCapsule.Collect, antes del Destroy:
-        // SaveSlots.MarkTaken(SaveSlots.WorldId(this)).
-        // El disquete ya escribe esa lista (el campo "taken" de SaveSlots) al guardar.
+        SaveSlots.MarkTaken(SaveSlots.WorldId(this));
+        SaveSlots.GrantKey(string.IsNullOrEmpty(keyId) ? SaveSlots.WorldId(this) : keyId);
         Destroy(gameObject);
     }
 
