@@ -41,9 +41,27 @@ public class GunController : MonoBehaviour {
             InitGun();
     }
 
+    void OnEnable()
+    {
+        SaveSlots.WeaponUnlocked += OnWeaponUnlocked;
+    }
+
+    void OnDisable()
+    {
+        SaveSlots.WeaponUnlocked -= OnWeaponUnlocked;
+    }
+
     void OnDestroy()
     {
         SaveSlots.RememberGuns(this);
+    }
+
+    void OnWeaponUnlocked()
+    {
+        if (equippedGun == null)
+            return;
+
+        OnGunChanged?.Invoke();
     }
 
     private void Update()
@@ -61,9 +79,41 @@ public class GunController : MonoBehaviour {
 
     private void InitGun()
     {
+        if (gunsOwned == null || gunsOwned.Count == 0)
+            return;
+
+        EnsureEquipped();
         equippedGun = gunsOwned[equippedGunID];
         gunRenderer.sprite = equippedGun.sprite;
         OnGunChanged?.Invoke();
+    }
+
+    // Un arma de cofre no se equipa ni se muestra hasta abrir ese cofre.
+    public bool IsAvailable(int gunIndex)
+    {
+        if (gunsOwned == null || gunIndex < 0 || gunIndex >= gunsOwned.Count)
+            return false;
+
+        Gun gun = gunsOwned[gunIndex];
+        if (gun == null)
+            return false;
+
+        return !gun.unlockedByChest || SaveSlots.HasWeapon(gun.name);
+    }
+
+    void EnsureEquipped()
+    {
+        if (IsAvailable(equippedGunID))
+            return;
+
+        for (int i = 0; i < gunsOwned.Count; i++)
+        {
+            if (!IsAvailable(i))
+                continue;
+
+            equippedGunID = i;
+            return;
+        }
     }
 
     private void SwitchingWeapons()
@@ -79,16 +129,25 @@ public class GunController : MonoBehaviour {
             gunIDMod = 1; //Next Weapon
         }
 
-        if(gunIDMod != 0)
+        if (gunIDMod == 0 || gunsOwned.Count == 0)
+            return;
+
+        int count = gunsOwned.Count;
+        int next = equippedGunID;
+        for (int step = 0; step < count; step++)
         {
-            
-            equippedGunID = (equippedGunID + gunIDMod + gunsOwned.Count) % gunsOwned.Count;
-            InitGun();
-            if (Sound.instance != null)
-                Sound.instance.Play(switchSound);
+            next = (next + gunIDMod + count) % count;
+            if (IsAvailable(next))
+                break;
         }
 
+        if (next == equippedGunID)
+            return;
 
+        equippedGunID = next;
+        InitGun();
+        if (Sound.instance != null)
+            Sound.instance.Play(switchSound);
     }
 
     private void PointInDirectionOfPlayer()
@@ -174,6 +233,9 @@ public class GunController : MonoBehaviour {
 
     private void Shooting()
     {
+        if (!IsAvailable(equippedGunID))
+            return;
+
         int level = GetLevel(equippedGunID);
 
         if (equippedGun.IsSwarm(level))

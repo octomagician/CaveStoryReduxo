@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 // Tres archivos en PlayerPrefs. El título elige cuál se juega.
 // El disquete sobreescribe ese archivo: escena, lugar, vida, armas, lo recogido y VisitedSeptima.
 // La partida en curso vive en memoria para cruzar puertas. PlayerPrefs solo cambia al guardar.
+// Las armas de cofre viven en file.N.weapons. Sin ese nombre, GunController no las equipa.
 // VisitedSeptima pasa a true la primera vez que carga SeptimaCueva.
 public static class SaveSlots
 {
@@ -28,6 +29,9 @@ public static class SaveSlots
     static Player arriving;
     static GunController arrivingGuns;
     static readonly HashSet<string> taken = new HashSet<string>();
+    static readonly HashSet<string> weapons = new HashSet<string>();
+
+    public static event System.Action WeaponUnlocked;
 
     public static bool VisitedSeptima { get; private set; }
 
@@ -68,6 +72,7 @@ public static class SaveSlots
         hasGuns = false;
         placeOnArrive = false;
         taken.Clear();
+        weapons.Clear();
         VisitedSeptima = false;
         sealing = true;
         SceneManager.LoadScene(scene);
@@ -88,6 +93,7 @@ public static class SaveSlots
         bodyMax = PlayerPrefs.GetInt(Key(slot, "maxHealth"), bodyHealth);
         LoadGuns(slot);
         LoadTaken(slot);
+        LoadWeapons(slot);
         VisitedSeptima = PlayerPrefs.GetInt(Key(slot, "septima"), 0) == 1;
         continuePosition = new Vector2(
             PlayerPrefs.GetFloat(Key(slot, "x")),
@@ -203,6 +209,20 @@ public static class SaveSlots
             taken.Add(id);
     }
 
+    public static bool HasWeapon(string gunName)
+    {
+        return !string.IsNullOrEmpty(gunName) && weapons.Contains(gunName);
+    }
+
+    // El cofre la entrega. Vale en esta partida al momento; el disquete la escribe en PlayerPrefs.
+    public static void UnlockWeapon(string gunName)
+    {
+        if (string.IsNullOrEmpty(gunName) || !weapons.Add(gunName))
+            return;
+
+        WeaponUnlocked?.Invoke();
+    }
+
     // Escena y ruta del objeto. Sirve para no volver a abrir el mismo cofre o cápsula.
     public static string WorldId(Component component)
     {
@@ -261,6 +281,7 @@ public static class SaveSlots
         }
 
         PlayerPrefs.SetString(Key(slot, "taken"), JoinTaken());
+        PlayerPrefs.SetString(Key(slot, "weapons"), JoinWeapons());
         PlayerPrefs.SetInt(Key(slot, "septima"), VisitedSeptima ? 1 : 0);
         PlayerPrefs.Save();
     }
@@ -293,6 +314,32 @@ public static class SaveSlots
         }
     }
 
+    static void LoadWeapons(int slot)
+    {
+        weapons.Clear();
+        AddNames(weapons, PlayerPrefs.GetString(Key(slot, "weapons"), ""));
+        // Un archivo anterior ya abrió el cofre, pero no tenía la lista de armas.
+        if (taken.Contains("SegundaCueva:Cofre"))
+            weapons.Add("Missile Launcher");
+        if (taken.Contains("SextaCueva:Cofre"))
+            weapons.Add("Fireball");
+        if (taken.Contains("CuartaCueva:Cofre"))
+            weapons.Add("Bubbler");
+    }
+
+    static void AddNames(HashSet<string> set, string text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return;
+
+        string[] names = text.Split('\n');
+        for (int i = 0; i < names.Length; i++)
+        {
+            if (!string.IsNullOrEmpty(names[i]))
+                set.Add(names[i]);
+        }
+    }
+
     // El guardado viejo, de un solo hueco, pasa al archivo 1.
     static void MigrateLegacy()
     {
@@ -321,6 +368,7 @@ public static class SaveSlots
     static void ResetSeptima()
     {
         VisitedSeptima = false;
+        weapons.Clear();
     }
 
     // La primera carga de SeptimaCueva deja la marca. Awake de esa escena ya corrió.
@@ -367,11 +415,21 @@ public static class SaveSlots
 
     static string JoinTaken()
     {
-        if (taken.Count == 0)
+        return JoinSet(taken);
+    }
+
+    static string JoinWeapons()
+    {
+        return JoinSet(weapons);
+    }
+
+    static string JoinSet(HashSet<string> set)
+    {
+        if (set.Count == 0)
             return "";
 
         string text = "";
-        foreach (string id in taken)
+        foreach (string id in set)
         {
             if (text.Length > 0)
                 text += "\n";

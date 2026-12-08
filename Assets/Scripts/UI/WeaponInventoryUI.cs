@@ -188,34 +188,53 @@ public class WeaponInventoryUI : MonoBehaviour
             return;
 
         int equipped = guns.EquippedGunID;
-        Place(slots[equipped], 0f, 0f);
-
-        // las balas van pegadas a la derecha de la equipada; solo se ven si el arma tiene munición ilimitada
-        if (ammoRoot != null)
-        {
-            Gun gun = guns.gunsOwned[equipped];
-            ammoRoot.gameObject.SetActive(gun.unlimitedAmmo || gun.usesAmmo);
-            if (gun.usesAmmo)
-            {
-                ShowNumber(currentImages, guns.GetAmmo(equipped));
-                ShowNumber(maxImages, guns.GetMaxAmmo(equipped));
-            }
-            else
-            {
-                ShowDashes(currentImages);
-                ShowDashes(maxImages);
-            }
-            ammoRoot.anchoredPosition = new Vector2(iconSize + ammoGap * (iconSize / 16f), 0f);
-        }
-
-        // las demás van a la derecha de las balas, una al lado de otra (medidas en píxeles originales)
         float scale = iconSize / 16f;
         float x = othersStartX * scale;
-        for (int k = 1; k < slots.Count; k++)
+        bool placedEquipped = false;
+
+        for (int k = 0; k < slots.Count; k++)
         {
-            Place(slots[(equipped + k) % slots.Count], x, 0f);
+            int index = (equipped + k) % slots.Count;
+            Image slot = slots[index];
+            if (!guns.IsAvailable(index))
+            {
+                slot.gameObject.SetActive(false);
+                continue;
+            }
+
+            slot.gameObject.SetActive(true);
+            if (!placedEquipped)
+            {
+                Place(slot, 0f, 0f);
+                placedEquipped = true;
+                ShowAmmo(index);
+                continue;
+            }
+
+            Place(slot, x, 0f);
             x += (16f + spacing) * scale;
         }
+    }
+
+    // las balas van pegadas a la derecha de la equipada
+    void ShowAmmo(int equipped)
+    {
+        if (ammoRoot == null)
+            return;
+
+        Gun gun = guns.gunsOwned[equipped];
+        ammoRoot.gameObject.SetActive(gun.unlimitedAmmo || gun.usesAmmo);
+        if (gun.usesAmmo)
+        {
+            ShowNumber(currentImages, guns.GetAmmo(equipped));
+            ShowNumber(maxImages, guns.GetMaxAmmo(equipped));
+        }
+        else
+        {
+            ShowDashes(currentImages);
+            ShowDashes(maxImages);
+        }
+        ammoRoot.anchoredPosition = new Vector2(iconSize + ammoGap * (iconSize / 16f), 0f);
     }
 
     // "--" para las armas de munición ilimitada: ocupa las dos columnas de la derecha

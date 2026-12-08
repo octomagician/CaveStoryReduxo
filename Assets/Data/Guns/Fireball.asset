@@ -13,6 +13,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   name: Fireball
   description: Shoots bouncing fireballs.
+  unlockedByChest: 1
   spriteLeft: {fileID: 21300000, guid: a6991b2b21d6ac04dbc1505544397545, type: 3}
   spriteRight: {fileID: 21300012, guid: a6991b2b21d6ac04dbc1505544397545, type: 3}
   spriteUpLeft: {fileID: 21300024, guid: a6991b2b21d6ac04dbc1505544397545, type: 3}
