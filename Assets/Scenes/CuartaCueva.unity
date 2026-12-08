@@ -242,10 +242,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
+    x: 0.11764706
+    y: 0.5265363
+    width: 0.4278075
+    height: 0.3351955
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -31082,7 +31082,7 @@ Transform:
   m_GameObject: {fileID: 920000011}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 282.99, y: -0.85, z: 0}
+  m_LocalPosition: {x: 284.38, y: -0.85, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31115,7 +31115,7 @@ Transform:
   m_GameObject: {fileID: 930000001}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.4, y: 2.07, z: 0}
+  m_LocalPosition: {x: -8.51, y: 1.99, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31179,8 +31179,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4a7e1b09d2f4a6e8c3b5d7f1a9e0c42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  sceneName: CuevaBalrogFinal
-  spawnName: Spawn_From_Cuarta
+  sceneName: SextaCueva
+  spawnName: Spawn_From_Sexta
   open: 1
 --- !u!1 &930000011
 GameObject:
@@ -31209,7 +31209,7 @@ Transform:
   m_GameObject: {fileID: 930000011}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 284.51, y: -0.76, z: 0}
+  m_LocalPosition: {x: 284.51, y: -0.02, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -33049,6 +33049,16 @@ Tilemap:
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 2147483649
+  - first: {x: -9, y: 1, z: 0}
+    second:
+      serializedVersion: 2
+      m_TileIndex: 16
+      m_TileSpriteIndex: 16
+      m_TileMatrixIndex: 0
+      m_TileColorIndex: 0
+      m_TileObjectToInstantiateIndex: 65535
+      dummyAlignment: 0
+      m_AllTileFlags: 1
   - first: {x: 7, y: 1, z: 0}
     second:
       serializedVersion: 2
@@ -34239,6 +34249,16 @@ Tilemap:
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 2147483649
+  - first: {x: -9, y: 2, z: 0}
+    second:
+      serializedVersion: 2
+      m_TileIndex: 17
+      m_TileSpriteIndex: 17
+      m_TileMatrixIndex: 0
+      m_TileColorIndex: 0
+      m_TileObjectToInstantiateIndex: 65535
+      dummyAlignment: 0
+      m_AllTileFlags: 1
   - first: {x: 202, y: 2, z: 0}
     second:
       serializedVersion: 2
@@ -35409,6 +35429,12 @@ Tilemap:
   - serializedVersion: 2
     m_RefCount: 10
     m_Data: {fileID: 11400000, guid: dc079e153f7b3ba5ceb35f15eded62c7, type: 2}
+  - serializedVersion: 2
+    m_RefCount: 1
+    m_Data: {fileID: 11400000, guid: 5e6c6f801aaaa174fb3e79cead2e7d6e, type: 2}
+  - serializedVersion: 2
+    m_RefCount: 1
+    m_Data: {fileID: 11400000, guid: d3222251653cbf44fb843fa5e19eed75, type: 2}
   m_TileSpriteArray:
   - serializedVersion: 2
     m_RefCount: 52
@@ -35458,9 +35484,15 @@ Tilemap:
   - serializedVersion: 2
     m_RefCount: 21
     m_Data: {fileID: 21300082, guid: 0d656fda0239380428292ba118b5c10c, type: 3}
+  - serializedVersion: 2
+    m_RefCount: 1
+    m_Data: {fileID: 21300050, guid: 88f5f92899ac21e4591a7142888525f4, type: 3}
+  - serializedVersion: 2
+    m_RefCount: 1
+    m_Data: {fileID: 21300018, guid: 88f5f92899ac21e4591a7142888525f4, type: 3}
   m_TileMatrixArray:
   - serializedVersion: 2
-    m_RefCount: 374
+    m_RefCount: 376
     m_Data:
       e00: 1
       e01: 0
@@ -35480,13 +35512,13 @@ Tilemap:
       e33: 1
   m_TileColorArray:
   - serializedVersion: 2
-    m_RefCount: 374
+    m_RefCount: 376
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Origin: {x: 0, y: -3, z: 0}
-  m_Size: {x: 292, y: 10, z: 1}
+  m_Origin: {x: -9, y: -3, z: 0}
+  m_Size: {x: 301, y: 10, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
   m_TileOrientation: 0
   m_TileOrientationMatrix:
@@ -38065,7 +38097,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2087007668}
   m_Layer: 0
-  m_Name: Spawn_From_Secuestro
+  m_Name: Spawn_From_Sexta
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38080,7 +38112,7 @@ Transform:
   m_GameObject: {fileID: 2087007667}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.83, y: 1.25, z: 0}
+  m_LocalPosition: {x: -8.64, y: 1.25, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -38143,9 +38175,9 @@ SceneRoots:
   - {fileID: 810000002}
   - {fileID: 910000010}
   - {fileID: 1819000002}
+  - {fileID: 2087007668}
   - {fileID: 930000002}
   - {fileID: 920000012}
-  - {fileID: 2087007668}
   - {fileID: 930000012}
   - {fileID: 1198065712}
   - {fileID: 2095828259}
