@@ -4,7 +4,7 @@ Un solo cuadro para todo lo que se lee. Vive en `DialogueBox` (`Assets/Scripts/U
 
 Jerarquía del prefab: `DialogueCanvas` (Canvas ScreenSpaceOverlay, CanvasScaler 320×240 con match en la altura) > `text_bg` (fondo `text_box.png`, anclado abajo al centro, mantiene su proporción y se ajusta a la pantalla) > `text_box` (el texto, TextMeshPro), `face_icon` (el icono de quien habla, por defecto `quote_0`), `objeto` (dibujo del cofre), `yes`, `no` y `manita`. El canvas empieza apagado.
 
-No crees otro canvas ni otro lector de frases. El objeto que se usa guarda sus propias líneas y se las pasa a `Show`. Si quiere otro icono, pasa el sprite en el último parámetro de `Show`; sin él se usa `defaultFace`.
+No crees otro canvas ni otro lector de frases. El objeto que se usa guarda sus propias líneas y se las pasa a `Show`. Si quiere otro icono, pasa el sprite en `Show`; sin él se usa `defaultFace`. Un arreglo de sprites, uno por frase, cambia el icono en cada línea. Una entrada vacía de ese arreglo deja el de Quote.
 
 ## Texto que se escribe
 
@@ -33,5 +33,6 @@ Mientras el cuadro está abierto, `DialogueBox.IsOpen` es cierto. `Player` y `Gu
 | `HeartComputer` | `life refilled` | la vida actual vuelve al máximo. Si ya tiene el Missile Launcher, los cohetes también. La computadora se queda y se puede usar otra vez |
 | `SavePoint` | `Do you want to save`, con `yes` y `no` | `yes` sobreescribe el archivo elegido (escena, lugar, vida, armas, lo recogido y la hora), muestra `Game Saved.` y el salto siguiente cierra. `no` cierra. El disquete se queda |
 | `Player` (al morir) | `you died` y después `try again?`, con `Yes` y `No` | el sprite se apaga, explota (`explosionPrefab`, suena `deathSound`), entra `Game_Over_Music` y a los `deathDelay` segundos sale el cuadro. El salto abre la pregunta. A y D (o las flechas) cambian la opción. Y carga el guardado del archivo activo, con su vida, XP y munición; si no hay guardado, carga `startScene` (`PrimeraCueva`) con las armas de inicio. N carga `Titulo`. Mientras tanto `Player.IsDead` es cierto y ni `GunController` ni `Door` hacen nada |
+| `BalrogIntro` | Balrog, Toroko y Quote, en inglés, con `Face_14`, `Face_8`, `quote_0` y, al caer, `Face_23` | en CuevaBalrogFinal. Al entrar, Quote no se mueve, la cámara va a Balrog y Toroko y suena Balrog's Theme. El secuestro está pausado. Al cerrar, Toroko se va y vuelve la cámara; el tema sigue hasta Gravity. Al caer en `Balrog_trigger`, hablan y empieza la pelea. Al ganar, Balrog dice la última frase y sale por el techo. Cuando ya se fue, Quote responde y suena Victory una sola vez; al acabar vuelve la música de la cueva |
 
 `itemName`, `itemSprite` y `grantGun` se llenan en el cofre de la escena, no en el prefab. SegundaCueva entrega el Missile Launcher, SextaCueva la Fireball y CuartaCueva el Bubbler.

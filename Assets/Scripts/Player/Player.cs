@@ -22,6 +22,12 @@ public class Player : Entity {
 	// Cierto desde que la vida llega a 0 hasta que carga la escena siguiente.
 	public static bool IsDead { get; private set; }
 
+	// La escena lo deja quieto (la entrada de Balrog) aunque el cuadro esté cerrado.
+	public static bool Held { get; private set; }
+
+	public static void Hold() { Held = true; }
+	public static void Release() { Held = false; }
+
 	bool dead;
 
 	public float maxJumpHeight = 3f;
@@ -93,6 +99,7 @@ public class Player : Entity {
         instance = this;
         dead = false;
         IsDead = false;
+        Held = false;
         GunController.AttachTo(transform);
         SaveSlots.Watch(this);
 	}
@@ -204,7 +211,7 @@ public class Player : Entity {
     {
         SaveSlots.Unwatch(this);
 
-		if (dead || DialogueBox.IsOpen)
+		if (dead || DialogueBox.IsOpen || Held)
 			return;
 
 		GetInput ();

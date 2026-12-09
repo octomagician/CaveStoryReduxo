@@ -40,7 +40,7 @@ System.Object
         │       ├── MannanBehaviour         Assets/Scripts/AI/MannanBehaviour.cs
         │       │       idle hasta ver al jugador. shot lanza MannanShot (BasuShot) con el mismo flipX; 4 s entre disparos. Con vida 0 se queda en dead, el sprite sigue y los colliders se apagan.
         │       ├── BalrogBehaviour         Assets/Scripts/AI/BalrogBehaviour.cs
-        │       │       si ve al jugador, el baile: tres embestidas y un pisotón, y otra vez. 2 s entre embestidas. Walk en la carrera, el cuadro de salto en el brinco. Al caer, mueve la cámara un par de píxeles. El daño de contacto lo pone ContactHazard. Si trae shotPrefab, ya empezado el baile dispara BasuShot hacia el jugador cada 1.5 s.
+        │       │       si ve al jugador, el baile: tres embestidas y un pisotón, y otra vez. 2 s entre embestidas. Walk en la carrera, el cuadro de salto en el brinco. Al caer, mueve la cámara un par de píxeles. El daño de contacto lo pone ContactHazard. Si trae shotPrefab, ya empezado el baile dispara BasuShot hacia el jugador cada 1.5 s. Al empezar la pelea enciende BossHealthBar. En CuevaBalrogFinal espera a BeginFight: no pega ni recibe. Al quedarse sin vida dice la frase y sale por el techo. En OctavaCueva: vida 60, corre a 5.5 y dispara BasuShot.
         │       ├── FollowerBehaviour       Assets/Scripts/AI/FollowerBehaviour.cs
         │       │   │   mira al jugador. Si lo ve, lo sigue. flies en falso: brinca (hopSpeed, jumpSpeed, jumpSound).
         │       │   │   flies en verdadero: sin gravedad, vuela hacia él a hopSpeed. keepDistance, si es mayor que cero, es el radio al que no entra.
@@ -104,7 +104,7 @@ System.Object
         ├── MissileAmmoDrop                 Assets/Scripts/AI/MissileAmmoDrop.cs
         │       BalasMisil. No cae. Al tocarlo suma 3 al Missile Launcher, sin mirar el nivel.
         ├── Sound                           Assets/Scripts/Misc/Sound.cs
-        │       reproductor único. Play(AudioClip) hace PlayOneShot en el AudioSource del mismo objeto. El clip no vive aquí.
+        │       reproductor único. Play(AudioClip) hace PlayOneShot en el AudioSource del mismo objeto. El clip no vive aquí. PlayBoss pone un tema en loop y EndBoss devuelve la cueva.
         ├── Door                            Assets/Scripts/World/Door.cs
         │       encima, abajo, carga sceneName y recuerda spawnName. Cada instancia trae los suyos. Si keyId tiene texto, empieza cerrada: el cuadro dice opened the door. o couldn't open the door. Con la llave se abre y se gasta; el siguiente abajo cruza. Cerrada dibuja closedSprite (PuertaCerrada, 16×24) y abierta openSprite (Puerta_0). Door_Adelante de CuartaCueva pide CuartaCueva. Door_Adelante_2 de QuintaCueva pide QuintaCueva.
         ├── PlayerArrival                   Assets/Scripts/World/PlayerArrival.cs
@@ -117,6 +117,10 @@ System.Object
         │       en el mismo canvas, dentro de la fila de armas. Icono de la llave (Llave_0), del mismo alto que el arma equipada y a su izquierda. Sale si queda alguna llave. El disquete las escribe en file.N.keys.
         ├── StatusHud                       Assets/Scripts/UI/StatusHud.cs
         │       en el mismo canvas. HP_bar y XP_bar son sliders. lvl_count, hp_digit_1 y hp_digit_2 son sprites numbers_0 a numbers_9: nivel del arma equipada y la vida en dos dígitos.
+        ├── BossHealthBar                  Assets/Scripts/UI/BossHealthBar.cs
+        │       en el mismo canvas, abajo al centro. El dibujo es boss_hp y el relleno es la vida de Balrog. Apagada hasta que la pelea empieza, en CuevaBalrogFinal y en OctavaCueva.
+        ├── BalrogIntro                    Assets/Scripts/World/BalrogIntro.cs
+        │       en el trigger Balrog_trigger de CuevaBalrogFinal. Pausa a Quote y a Toroko, lleva la cámara, abre el cuadro y, al caer ahí, empieza la pelea.
         ├── TitleMenu                       Assets/Scripts/UI/TitleMenu.cs
         │       en la escena Titulo. «continue» o «new game», y después file 1, file 2 o file 3. Un archivo usado muestra la hora del guardado, la vida actual y máxima, y las armas (Polar Star más las de cofre). Uno vacío dice empty. La manita marca la opción.
         ├── DialogueBox                     Assets/Scripts/UI/DialogueBox.cs

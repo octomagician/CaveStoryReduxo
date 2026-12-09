@@ -32,6 +32,19 @@ public class BalrogBehaviour : Enemy
     float chargeTime;
     float shakeTimer;
     float shotTimer;
+    bool waitForFight;
+    bool leaving;
+    bool flying;
+    bool barShown;
+    bool scriptedExit;
+    string exitLine;
+    string exitReply;
+    Sprite defeatedFace;
+    Sprite replyFace;
+    AudioClip victoryMusic;
+    ContactHazard hazard;
+
+    public event System.Action Escaped;
 
     protected override void Awake()
     {
@@ -48,12 +61,71 @@ public class BalrogBehaviour : Enemy
         bodyCollider = GetComponent<Collider2D>();
 
         sightDistance = 15f;
+        hazard = GetComponent<ContactHazard>();
+    }
+
+    // Quieto hasta BeginFight. No hace daño ni recibe golpes.
+    public void WaitForFight()
+    {
+        waitForFight = true;
+        if (hazard == null)
+            hazard = GetComponent<ContactHazard>();
+        if (hazard != null)
+            hazard.enabled = false;
+    }
+
+    public void FaceTowards(Vector3 world)
+    {
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer == null)
+            return;
+
+        spriteRenderer.flipX = world.x > transform.position.x;
+    }
+
+    // Al morir no se apaga: dice su frase y sale por el techo. Quote habla después.
+    public void ArmExit(string line, Sprite face, string reply, Sprite replyFace, AudioClip victory)
+    {
+        scriptedExit = true;
+        exitLine = line;
+        defeatedFace = face;
+        exitReply = reply;
+        this.replyFace = replyFace;
+        victoryMusic = victory;
+    }
+
+    public void BeginFight(AudioClip music)
+    {
+        waitForFight = false;
+        started = true;
+        if (hazard == null)
+            hazard = GetComponent<ContactHazard>();
+        if (hazard != null)
+            hazard.enabled = true;
+        ShowBar();
+        if (music != null && Sound.instance != null)
+            Sound.instance.PlayBoss(music);
     }
 
     protected virtual void Update()
     {
         if (player == null)
             player = Player.instance;
+
+        if (flying)
+        {
+            Rise();
+            return;
+        }
+
+        if (waitForFight || leaving)
+        {
+            if (rigidBody != null)
+                StopHorizontal();
+            return;
+        }
+
         if (player == null || rigidBody == null)
             return;
 
@@ -89,6 +161,7 @@ public class BalrogBehaviour : Enemy
             }
 
             started = true;
+            ShowBar();
         }
 
         if (chargesDone < chargesPerCycle)
@@ -99,7 +172,7 @@ public class BalrogBehaviour : Enemy
 
     protected virtual void LateUpdate()
     {
-        if (spriteRenderer != null)
+        if (spriteRenderer != null && !waitForFight && !leaving)
         {
             if (charging)
                 spriteRenderer.flipX = chargeDir > 0f;
@@ -108,6 +181,88 @@ public class BalrogBehaviour : Enemy
         }
 
         ApplyShake();
+    }
+
+    public override void OnHit(Vector3 position, Projectile projectile)
+    {
+        if (waitForFight || leaving)
+            return;
+
+        base.OnHit(position, projectile);
+    }
+
+    protected override void Die()
+    {
+        if (leaving)
+            return;
+
+        if (!scriptedExit)
+        {
+            HideBar();
+            base.Die();
+            return;
+        }
+
+        leaving = true;
+        charging = false;
+        stomping = false;
+        HideBar();
+        if (bodyCollider != null)
+            bodyCollider.enabled = false;
+        if (hazard != null)
+            hazard.enabled = false;
+        if (rigidBody != null)
+        {
+            rigidBody.linearVelocity = Vector2.zero;
+            rigidBody.simulated = false;
+        }
+        PlayJump();
+
+        DialogueBox box = DialogueBox.FindBox();
+        if (box == null || string.IsNullOrEmpty(exitLine) || !box.Show(new[] { exitLine }, FlyAway, null, defeatedFace))
+            FlyAway();
+    }
+
+    void FlyAway()
+    {
+        flying = true;
+    }
+
+    void Rise()
+    {
+        transform.position += Vector3.up * 7f * Time.deltaTime;
+        Camera view = Camera.main;
+        if (view != null && transform.position.y < view.transform.position.y + view.orthographicSize + 1.5f)
+            return;
+
+        if (Sound.instance != null)
+        {
+            Sound.instance.EndBoss();
+            Sound.instance.PlayJingle(victoryMusic);
+        }
+        Escaped?.Invoke();
+
+        DialogueBox box = DialogueBox.FindBox();
+        if (box != null && !string.IsNullOrEmpty(exitReply))
+            box.Show(new[] { exitReply }, null, null, replyFace);
+
+        gameObject.SetActive(false);
+    }
+
+    void ShowBar()
+    {
+        if (barShown || BossHealthBar.Current == null)
+            return;
+
+        barShown = true;
+        BossHealthBar.Current.Show(this);
+    }
+
+    void HideBar()
+    {
+        barShown = false;
+        if (BossHealthBar.Current != null)
+            BossHealthBar.Current.Hide();
     }
 
     void OnDisable()

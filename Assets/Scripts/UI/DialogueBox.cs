@@ -28,6 +28,8 @@ public class DialogueBox : MonoBehaviour
     public float blipInterval = 0.05f;
 
     string[] lines;
+    Sprite[] lineFaces;
+    Sprite singleFace;
     int index;
     Action onClosed;
     Action<int> onLine;
@@ -51,14 +53,17 @@ public class DialogueBox : MonoBehaviour
     }
 
     // onLine avisa el índice de la frase que acaba de quedar en pantalla.
-    // face es quien habla. Sin él, sale el icono de siempre (Quote).
-    public bool Show(string[] lines, Action onClosed, Action<int> onLine = null, Sprite face = null)
+    // face es quien habla en todas. lineFaces, si viene, cambia el icono en cada frase.
+    // Una entrada null de lineFaces deja el icono de siempre (Quote).
+    public bool Show(string[] lines, Action onClosed, Action<int> onLine = null, Sprite face = null, Sprite[] lineFaces = null)
     {
         if (lines == null || lines.Length == 0 || message == null)
             return false;
 
         ReleaseJingleHold();
         this.lines = lines;
+        this.lineFaces = lineFaces;
+        singleFace = face;
         this.onClosed = onClosed;
         this.onLine = onLine;
         onYes = null;
@@ -72,7 +77,6 @@ public class DialogueBox : MonoBehaviour
         Time.timeScale = 0f;
         HideItem();
         HideChoice();
-        SetFace(face);
         gameObject.SetActive(true);
         Write(lines[0]);
         onLine?.Invoke(0);
@@ -132,6 +136,8 @@ public class DialogueBox : MonoBehaviour
             return false;
 
         lines = null;
+        lineFaces = null;
+        singleFace = null;
         onClosed = null;
         onLine = null;
         this.onYes = onYes;
@@ -181,6 +187,16 @@ public class DialogueBox : MonoBehaviour
         itemPicture.gameObject.SetActive(sprite != null);
     }
 
+    void ApplyFace()
+    {
+        Sprite sprite = null;
+        if (lineFaces != null && index >= 0 && index < lineFaces.Length)
+            sprite = lineFaces[index];
+        if (sprite == null)
+            sprite = singleFace;
+        SetFace(sprite);
+    }
+
     // Quien habla. null deja el icono por defecto.
     public void SetFace(Sprite sprite)
     {
@@ -196,6 +212,7 @@ public class DialogueBox : MonoBehaviour
     // Pone la frase y empieza a escribirla desde la primera letra.
     void Write(string text)
     {
+        ApplyFace();
         message.text = text;
         message.ForceMeshUpdate();
         totalChars = message.textInfo.characterCount;
@@ -374,6 +391,8 @@ public class DialogueBox : MonoBehaviour
         onNo = null;
         letterKeys = false;
         lines = null;
+        lineFaces = null;
+        singleFace = null;
         HideItem();
         HideChoice();
         done?.Invoke();
