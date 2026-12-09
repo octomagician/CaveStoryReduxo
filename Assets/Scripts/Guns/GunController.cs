@@ -31,19 +31,91 @@ public class GunController : MonoBehaviour {
     Player player;
     SpriteRenderer gunRenderer;
     Transform gunTransform;
+    static GunController carried;
+    bool discard;
+
+    void Awake()
+    {
+        if (carried != null && carried != this)
+        {
+            // La cueva trae otro Holster. Se queda el que ya viaja con la partida.
+            // Si el de la escena trae más armas, ese pasa a ser el que viaja.
+            if (gunsOwned != null && carried.gunsOwned != null && gunsOwned.Count > carried.gunsOwned.Count)
+            {
+                SaveSlots.RememberGuns(carried);
+                GunController previous = carried;
+                carried = this;
+                previous.discard = true;
+                Destroy(previous.gameObject);
+                return;
+            }
+
+            discard = true;
+            Destroy(gameObject);
+            return;
+        }
+
+        carried = this;
+    }
 
     private void Start()
     {
+        if (discard)
+            return;
+
         player = Player.instance;
         gunRenderer = GetComponentInChildren<SpriteRenderer>();
-        gunTransform = gunRenderer.transform;
+        if (gunRenderer != null)
+            gunTransform = gunRenderer.transform;
         if (!SaveSlots.Watch(this))
             InitGun();
     }
 
     void OnDestroy()
     {
+        if (discard)
+            return;
+
+        if (carried == this)
+            carried = null;
         SaveSlots.RememberGuns(this);
+    }
+
+    // Antes de cargar otra cueva, el Holster sale del jugador para no destruirse con él.
+    public static void KeepAcrossScenes()
+    {
+        if (carried == null)
+            carried = FindAnyObjectByType<GunController>();
+        if (carried == null || carried.discard)
+            return;
+
+        SaveSlots.RememberGuns(carried);
+        carried.transform.SetParent(null);
+        DontDestroyOnLoad(carried.gameObject);
+    }
+
+    // El jugador de la cueva nueva lo vuelve a adoptar.
+    public static void AttachTo(Transform body)
+    {
+        if (carried == null || body == null || carried.discard)
+            return;
+
+        carried.transform.SetParent(body, false);
+        carried.transform.localPosition = Vector3.zero;
+        carried.transform.localRotation = Quaternion.identity;
+        carried.player = body.GetComponent<Player>();
+    }
+
+    // Al morir y recargar, el Holster de esa vida no se queda encima del guardado.
+    public static void Release()
+    {
+        if (carried == null)
+            return;
+
+        GunController held = carried;
+        carried = null;
+        held.discard = true;
+        Destroy(held.gameObject);
     }
 
     private void Update()
@@ -62,7 +134,8 @@ public class GunController : MonoBehaviour {
     private void InitGun()
     {
         equippedGun = gunsOwned[equippedGunID];
-        gunRenderer.sprite = equippedGun.sprite;
+        if (gunRenderer != null)
+            gunRenderer.sprite = equippedGun.sprite;
         OnGunChanged?.Invoke();
     }
 
@@ -119,7 +192,8 @@ public class GunController : MonoBehaviour {
 
         x = handleOffset.x;
         gunRenderer.flipX = false;
-        gunTransform.localPosition = new Vector3(x, y, 0) * 0.0625f;
+        if (gunTransform != null)
+            gunTransform.localPosition = new Vector3(x, y, 0) * 0.0625f;
 
         transform.eulerAngles = new Vector3(0, 0, rot);
 

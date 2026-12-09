@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 
 // Tres archivos en PlayerPrefs. El título elige cuál se juega.
 // El disquete sobreescribe ese archivo: escena, lugar, vida, armas, lo recogido y VisitedSeptima.
-// La partida en curso vive en memoria para cruzar puertas. PlayerPrefs solo cambia al guardar.
+// La partida en curso vive en memoria para cruzar puertas. El Holster viaja con ella.
+// PlayerPrefs solo cambia al guardar: ahí entran vida, armas, experiencia y munición.
 // VisitedSeptima pasa a true la primera vez que carga SeptimaCueva.
 public static class SaveSlots
 {
@@ -70,6 +71,7 @@ public static class SaveSlots
         taken.Clear();
         VisitedSeptima = false;
         sealing = true;
+        GunController.Release();
         SceneManager.LoadScene(scene);
         return true;
     }
@@ -94,6 +96,7 @@ public static class SaveSlots
             PlayerPrefs.GetFloat(Key(slot, "y")));
         placeOnArrive = true;
         sealing = true;
+        GunController.Release();
         SceneManager.LoadScene(info.scene);
         return true;
     }
@@ -169,11 +172,37 @@ public static class SaveSlots
 
     public static void RememberGuns(GunController guns)
     {
-        if (!inRun || guns == null || sealing || Player.IsDead)
+        if (guns == null || sealing || Player.IsDead)
             return;
 
-        guns.CaptureProgress(out gunEquipped, out gunLevels, out gunXp, out gunAmmo);
-        hasGuns = gunLevels != null && gunLevels.Length > 0;
+        guns.CaptureProgress(out int equipped, out int[] levels, out int[] xp, out float[] ammo);
+        if (levels == null || levels.Length == 0)
+            return;
+
+        // Una cueva con menos armas no borra las que ya traía la partida.
+        if (hasGuns && gunLevels != null && levels.Length < gunLevels.Length)
+        {
+            gunEquipped = Mathf.Clamp(equipped, 0, gunLevels.Length - 1);
+            int count = levels.Length;
+            for (int i = 0; i < count; i++)
+            {
+                gunLevels[i] = levels[i];
+                if (gunXp != null && xp != null && i < gunXp.Length && i < xp.Length)
+                    gunXp[i] = xp[i];
+                if (gunAmmo != null && ammo != null && i < gunAmmo.Length && i < ammo.Length)
+                    gunAmmo[i] = ammo[i];
+            }
+        }
+        else
+        {
+            gunEquipped = equipped;
+            gunLevels = levels;
+            gunXp = xp;
+            gunAmmo = ammo;
+            hasGuns = true;
+        }
+
+        inRun = true;
 
         if (arrivingGuns == null || arrivingGuns == guns)
             return;
@@ -227,7 +256,7 @@ public static class SaveSlots
 
     static bool ApplyGuns(GunController guns)
     {
-        if (!inRun || !hasGuns || guns == null)
+        if (!hasGuns || guns == null)
             return false;
 
         return guns.ApplyProgress(gunEquipped, gunLevels, gunXp, gunAmmo);

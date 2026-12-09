@@ -93,6 +93,7 @@ public class Player : Entity {
         instance = this;
         dead = false;
         IsDead = false;
+        GunController.AttachTo(transform);
         SaveSlots.Watch(this);
 	}
 
@@ -174,6 +175,7 @@ public class Player : Entity {
     private void LeaveAfterGameOver()
     {
         Time.timeScale = 1f;
+        GunController.Release();
         SceneManager.LoadScene(titleScene);
     }
 

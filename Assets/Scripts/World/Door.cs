@@ -34,6 +34,7 @@ public class Door : MonoBehaviour
 
         traveling = true;
         PendingSpawn = spawnName;
+        GunController.KeepAcrossScenes();
 
         try
         {
