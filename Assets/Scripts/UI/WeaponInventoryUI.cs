@@ -41,11 +41,23 @@ public class WeaponInventoryUI : MonoBehaviour
     void Start()
     {
         FitToHud();
+        Bind();
+    }
 
-        guns = FindFirstObjectByType<GunController>();
+    // El Holster de la escena se destruye si ya viaja otro con la partida. Hay que engancharse a ese.
+    void Update()
+    {
         if (guns == null)
+            Bind();
+    }
+
+    void Bind()
+    {
+        GunController found = GunController.Current;
+        if (found == null || guns == found)
             return;
 
+        guns = found;
         guns.OnGunChanged += Refresh;
         guns.OnAmmoChanged += Refresh;
         BuildSlots();
@@ -188,6 +200,34 @@ public class WeaponInventoryUI : MonoBehaviour
             Place(slot, x, 0f);
             x += (16f + spacing) * scale;
         }
+
+        AlignToPlayfieldRight();
+    }
+
+    // El borde derecho de la fila queda junto al borde del área 4:3, no en la franja negra.
+    void AlignToPlayfieldRight()
+    {
+        RectTransform canvas = (RectTransform)transform;
+        RectTransform weapons = (RectTransform)container;
+        if (canvas.rect.height < 1f)
+            return;
+
+        float contentRight = 0f;
+        foreach (RectTransform rect in weapons.GetComponentsInChildren<RectTransform>(false))
+        {
+            if (rect == weapons)
+                continue;
+
+            float edge = weapons.InverseTransformPoint(rect.TransformPoint(new Vector3(rect.rect.xMax, 0f, 0f))).x;
+            if (edge > contentRight)
+                contentRight = edge;
+        }
+
+        if (contentRight <= 0f)
+            return;
+
+        float rightLimit = canvas.rect.height * (4f / 3f) * 0.5f - 8f;
+        weapons.anchoredPosition = new Vector2(rightLimit - contentRight, weapons.anchoredPosition.y);
     }
 
     // las balas van pegadas a la derecha de la equipada

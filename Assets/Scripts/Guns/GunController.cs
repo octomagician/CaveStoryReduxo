@@ -34,6 +34,9 @@ public class GunController : MonoBehaviour {
     static GunController carried;
     bool discard;
 
+    // El Holster que sigue vivo. El de la escena que se descarta al llegar no cuenta.
+    public static GunController Current => carried != null && !carried.discard ? carried : null;
+
     void Awake()
     {
         if (carried != null && carried != this)

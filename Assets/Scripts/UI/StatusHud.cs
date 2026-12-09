@@ -81,18 +81,33 @@ public class StatusHud : MonoBehaviour
     void Start()
     {
         player = Player.instance;
-        guns = FindFirstObjectByType<GunController>();
-
         if (player != null)
             player.OnHealthChanged += RefreshHealth;
-        if (guns != null)
-        {
-            guns.OnGunChanged += RefreshWeapon;
-            guns.OnExperienceChanged += RefreshWeapon;
-        }
 
+        BindGuns();
         RefreshHealth();
         RefreshWeapon();
+    }
+
+    // Misma razón que el inventario: el Holster que cuenta es el que viaja, no el que la escena tira.
+    void Update()
+    {
+        if (guns == null)
+        {
+            BindGuns();
+            RefreshWeapon();
+        }
+    }
+
+    void BindGuns()
+    {
+        GunController found = GunController.Current;
+        if (found == null || guns == found)
+            return;
+
+        guns = found;
+        guns.OnGunChanged += RefreshWeapon;
+        guns.OnExperienceChanged += RefreshWeapon;
     }
 
     void OnDestroy()
