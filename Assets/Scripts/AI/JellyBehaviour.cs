@@ -1,22 +1,10 @@
 using UnityEngine;
 
 // Vuela igual que FollowerBehaviour. Idle corre tres veces, el sprite se voltea y corre otras tres.
-// Solo aparece si ya se entró a SeptimaCueva.
 public class JellyBehaviour : FollowerBehaviour
 {
     float sideTime;
     float sideLength = 1.44f;
-
-    protected override void Awake()
-    {
-        if (!SaveSlots.VisitedSeptima)
-        {
-            gameObject.SetActive(false);
-            return;
-        }
-
-        base.Awake();
-    }
 
     protected override void Start()
     {

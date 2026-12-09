@@ -1,21 +1,9 @@
 using UnityEngine;
 
 // Vuela hacia el jugador. Idle es el movimiento. attack es la espera, hasta verlo.
-// Solo aparece si ya se entró a SeptimaCueva.
 public class KuraraBehaviour : FollowerBehaviour
 {
     string pose;
-
-    protected override void Awake()
-    {
-        if (!SaveSlots.VisitedSeptima)
-        {
-            gameObject.SetActive(false);
-            return;
-        }
-
-        base.Awake();
-    }
 
     protected override void Update()
     {
