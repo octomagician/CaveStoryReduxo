@@ -121,6 +121,8 @@ System.Object
         │       en el mismo canvas, abajo al centro. El dibujo es boss_hp y el relleno es la vida de Balrog. Apagada hasta que la pelea empieza, en CuevaBalrogFinal y en OctavaCueva.
         ├── BalrogIntro                    Assets/Scripts/World/BalrogIntro.cs
         │       en el trigger Balrog_trigger de CuevaBalrogFinal. Pausa a Quote y a Toroko, lleva la cámara, abre el cuadro y, al caer ahí, empieza la pelea.
+        ├── SextaIntro                     Assets/Scripts/World/SextaIntro.cs
+        │       en SextaCueva. La primera vez que Quote entra, abre solo la transmisión. Al cerrar, el juego sigue.
         ├── TitleMenu                       Assets/Scripts/UI/TitleMenu.cs
         │       en la escena Titulo. «continue» o «new game», y después file 1, file 2 o file 3. Un archivo usado muestra la hora del guardado, la vida actual y máxima, y las armas (Polar Star más las de cofre). Uno vacío dice empty. La manita marca la opción.
         ├── DialogueBox                     Assets/Scripts/UI/DialogueBox.cs
