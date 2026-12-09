@@ -494,6 +494,21 @@ public class GunController : MonoBehaviour {
         return gunsOwned[gunIndex].baseMaxAmmo;
     }
 
+    // La computadora del corazón deja el lanzacohetes en el máximo.
+    public void RefillAmmo(int gunIndex)
+    {
+        EnsureProgress();
+        if (gunIndex < 0 || gunIndex >= ammo.Count)
+            return;
+
+        int max = GetMaxAmmo(gunIndex);
+        if (Mathf.FloorToInt(ammo[gunIndex]) >= max)
+            return;
+
+        ammo[gunIndex] = max;
+        OnAmmoChanged?.Invoke();
+    }
+
     public void AddAmmo(int gunIndex, float amount)
     {
         EnsureProgress();

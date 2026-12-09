@@ -1,8 +1,10 @@
+using System;
 using UnityEngine;
 
 public class Sound : MonoBehaviour
 {
     public static Sound instance;
+    public event Action JingleEnded;
     AudioSource source;
     AudioSource music;
     AudioClip caveClip;
@@ -39,11 +41,11 @@ public class Sound : MonoBehaviour
         music.Play();
     }
 
-    // Fanfarria en la misma fuente. No hace loop: al acabar vuelve la cueva donde iba.
-    public void PlayJingle(AudioClip clip)
+    // Fanfarria en la misma fuente. No hace loop: al acabar avisa y vuelve la cueva donde iba.
+    public bool PlayJingle(AudioClip clip)
     {
         if (clip == null || music == null)
-            return;
+            return false;
 
         if (!jingle)
         {
@@ -56,6 +58,7 @@ public class Sound : MonoBehaviour
         music.loop = false;
         music.clip = clip;
         music.Play();
+        return true;
     }
 
     void Update()
@@ -73,6 +76,7 @@ public class Sound : MonoBehaviour
             return;
 
         jingle = false;
+        JingleEnded?.Invoke();
         if (caveClip == null)
             return;
 

@@ -38,6 +38,7 @@ public class DialogueBox : MonoBehaviour
     bool finishThisFrame;
     bool choosing;
     int choice;
+    bool holdForJingle;
 
     bool typing;
     int totalChars;
@@ -56,6 +57,7 @@ public class DialogueBox : MonoBehaviour
         if (lines == null || lines.Length == 0 || message == null)
             return false;
 
+        ReleaseJingleHold();
         this.lines = lines;
         this.onClosed = onClosed;
         this.onLine = onLine;
@@ -75,6 +77,50 @@ public class DialogueBox : MonoBehaviour
         Write(lines[0]);
         onLine?.Invoke(0);
         return true;
+    }
+
+    // El salto no pasa de la frase que está en pantalla hasta que acaba la fanfarria.
+    // Al acabar, esa frase se salta sola. La siguiente vuelve a depender del salto.
+    public void HoldForJingle()
+    {
+        if (holdForJingle)
+            return;
+
+        holdForJingle = true;
+        if (Sound.instance != null)
+            Sound.instance.JingleEnded += OnJingleEnded;
+    }
+
+    void OnJingleEnded()
+    {
+        if (!holdForJingle)
+            return;
+
+        ReleaseJingleHold();
+        if (typing)
+            FinishTyping();
+
+        if (lines == null)
+        {
+            finishThisFrame = true;
+            return;
+        }
+
+        index++;
+        if (index < lines.Length)
+        {
+            Write(lines[index]);
+            onLine?.Invoke(index);
+        }
+        else
+            finishThisFrame = true;
+    }
+
+    void ReleaseJingleHold()
+    {
+        if (Sound.instance != null)
+            Sound.instance.JingleEnded -= OnJingleEnded;
+        holdForJingle = false;
     }
 
     // yes queda a la izquierda y no a la derecha. La manita empieza en yes.
@@ -235,6 +281,9 @@ public class DialogueBox : MonoBehaviour
 
         Type();
 
+        if (holdForJingle)
+            return;
+
         // el mismo frame en que se abre no cuenta: el salto es para la frase siguiente
         if (Time.frameCount == openedFrame)
             return;
@@ -278,6 +327,18 @@ public class DialogueBox : MonoBehaviour
         if (lines == null || !Input.GetButtonDown("Fire1"))
             return;
 
+        Advance();
+    }
+
+    // Completa la frase si aún se escribe. Si ya está, pasa a la siguiente o cierra.
+    void Advance()
+    {
+        if (lines == null)
+        {
+            finishThisFrame = true;
+            return;
+        }
+
         if (typing)
         {
             FinishTyping();
@@ -302,6 +363,7 @@ public class DialogueBox : MonoBehaviour
         finishThisFrame = false;
         choosing = false;
         typing = false;
+        ReleaseJingleHold();
         IsOpen = false;
         Time.timeScale = 1f;
 

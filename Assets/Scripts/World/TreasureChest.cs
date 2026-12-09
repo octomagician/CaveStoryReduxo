@@ -74,10 +74,11 @@ public class TreasureChest : MonoBehaviour
         if (index != 1)
             return;
 
-        DialogueBox.FindBox().ShowItem(itemSprite);
+        DialogueBox box = DialogueBox.FindBox();
+        box.ShowItem(itemSprite);
         StayOpen();
-        if (grantGun != null && Sound.instance != null)
-            Sound.instance.PlayJingle(itemSound);
+        if (grantGun != null && Sound.instance != null && Sound.instance.PlayJingle(itemSound))
+            box.HoldForJingle();
     }
 
     void StayOpen()

@@ -128,7 +128,7 @@ System.Object
         ├── TreasureChest                   Assets/Scripts/World/TreasureChest.cs
         │       en Cofre. Abajo lo abre. La segunda frase es «Obtained the » más itemName. El dibujo es itemSprite, en el cuadro objeto. Los dos se ponen en la instancia de la escena. Si grantGun está puesto, esa arma pasa a poder usarse.
         ├── HeartComputer                   Assets/Scripts/World/HeartComputer.cs
-        │       en ComputadoraCorazon. Abajo abre «life refilled». Al cerrar, RefillHealth deja la vida actual en el máximo. Se puede usar otra vez.
+        │       en ComputadoraCorazon. Abajo abre «life refilled». Al cerrar, RefillHealth deja la vida actual en el máximo y, si ya tiene el Missile Launcher, RefillAmmo deja los cohetes al máximo. Se puede usar otra vez.
         └── SavePoint                       Assets/Scripts/World/SavePoint.cs
                 en el prefab SavePoint. Abajo abre «Do you want to save». La manita marca yes o no. Yes sobreescribe el archivo elegido y deja «Game Saved.».
 ```

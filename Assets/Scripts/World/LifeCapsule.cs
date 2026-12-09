@@ -43,8 +43,8 @@ public class LifeCapsule : MonoBehaviour
             return;
 
         used = true;
-        if (Sound.instance != null)
-            Sound.instance.PlayJingle(pickupSound);
+        if (Sound.instance != null && Sound.instance.PlayJingle(pickupSound))
+            box.HoldForJingle();
     }
 
     void Collect()

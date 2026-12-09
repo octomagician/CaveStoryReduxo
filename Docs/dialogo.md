@@ -26,11 +26,11 @@ Mientras el cuadro está abierto, `DialogueBox.IsOpen` es cierto. `Player` y `Gu
 
 | Objeto | Frases | Al cerrar |
 |---|---|---|
-| `LifeCapsule` | las dos cadenas de su componente | sube la vida máxima y se destruye |
+| `LifeCapsule` | las dos cadenas de su componente | suena Got Heart Tank en la primera frase y el salto no la pasa hasta que esa música acaba; entonces pasa sola a la segunda. La segunda se salta con el salto. Al cerrar sube la vida máxima y se destruye |
 | `KeyItem` | `obtained a Key.` | suena `pickupSound` al abrir y, al cerrar, anota la llave, guarda su `keyId` y se destruye. El disquete lo escribe en `file.N.keys` |
 | `Door` con `keyId` | `opened the door.` o `couldn't open the door.` | cerrada se ve `PuertaCerrada` y abierta `Puerta_0`. Con esa llave, al cerrar el cuadro la puerta queda abierta y la llave se gasta. Sin ella, no pasa nada. Ya abierta, abajo cruza sin cuadro |
-| `TreasureChest` | `opened the treatuse chest.` y después `Obtained the ` más `itemName` | el cofre se queda en `CofreAbierto` (el dibujo abierto, sin el rosa de fondo). En la segunda frase muestra `itemSprite` en `objeto`. Si el cofre tiene `grantGun`, esa arma se puede usar desde ese momento. El nombre queda en `file.N.weapons` al guardar |
-| `HeartComputer` | `life refilled` | la vida actual vuelve al máximo. La computadora se queda y se puede usar otra vez |
+| `TreasureChest` | `opened the treatuse chest.` y después `Obtained the ` más `itemName` | el cofre se queda en `CofreAbierto` (el dibujo abierto, sin el rosa de fondo). En la segunda frase muestra `itemSprite` en `objeto`. Si el cofre tiene `grantGun`, la primera frase se salta con el salto. En la segunda suena Got Item y el salto no la pasa hasta que esa música acaba; entonces se cierra sola. Esa arma se puede usar desde ese momento. El nombre queda en `file.N.weapons` al guardar |
+| `HeartComputer` | `life refilled` | la vida actual vuelve al máximo. Si ya tiene el Missile Launcher, los cohetes también. La computadora se queda y se puede usar otra vez |
 | `SavePoint` | `Do you want to save`, con `yes` y `no` | `yes` sobreescribe el archivo elegido (escena, lugar, vida, armas, lo recogido y la hora), muestra `Game Saved.` y el salto siguiente cierra. `no` cierra. El disquete se queda |
 | `Player` (al morir) | `you died` y después `try again?`, con `Yes` y `No` | el sprite se apaga, explota (`explosionPrefab`, suena `deathSound`), entra `Game_Over_Music` y a los `deathDelay` segundos sale el cuadro. El salto abre la pregunta. A y D (o las flechas) cambian la opción. Y carga el guardado del archivo activo, con su vida, XP y munición; si no hay guardado, carga `startScene` (`PrimeraCueva`) con las armas de inicio. N carga `Titulo`. Mientras tanto `Player.IsDead` es cierto y ni `GunController` ni `Door` hacen nada |
 

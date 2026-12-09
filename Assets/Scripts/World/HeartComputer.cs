@@ -2,6 +2,7 @@ using UnityEngine;
 
 // Computadora del corazón. Encima, la flecha de abajo abre el cuadro.
 // La frase es «life refilled». Al cerrar, la vida actual vuelve al máximo.
+// Si ya tiene el Missile Launcher, los cohetes también vuelven al máximo.
 // Se puede usar otra vez. El flujo está en Docs/dialogo.md.
 public class HeartComputer : MonoBehaviour
 {
@@ -36,6 +37,14 @@ public class HeartComputer : MonoBehaviour
             Sound.instance.Play(refillSound);
         if (Player.instance != null)
             Player.instance.RefillHealth();
+
+        GunController guns = GunController.Current;
+        if (guns == null)
+            return;
+
+        int missiles = guns.IndexOf(MissileAmmoDrop.GunName);
+        if (missiles >= 0 && guns.IsAvailable(missiles))
+            guns.RefillAmmo(missiles);
     }
 
     bool PressedDown()
