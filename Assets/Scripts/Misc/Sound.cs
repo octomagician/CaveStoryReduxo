@@ -79,6 +79,17 @@ public class Sound : MonoBehaviour
             music.time = Mathf.Min(caveTime, caveClip.length - 0.05f);
     }
 
+    // Corta la música y no devuelve la cueva. El final de Octava se queda en silencio.
+    public void StopMusic()
+    {
+        jingle = false;
+        bossTrack = false;
+        if (music == null)
+            return;
+
+        music.Stop();
+    }
+
     // Fanfarria en la misma fuente. No hace loop: al acabar avisa y vuelve la cueva donde iba.
     public bool PlayJingle(AudioClip clip)
     {

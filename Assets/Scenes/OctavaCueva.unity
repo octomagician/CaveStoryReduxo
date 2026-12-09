@@ -12552,10 +12552,69 @@ Transform:
   - {fileID: 600783229}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &980300001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 980300002}
+  - component: {fileID: 980300003}
+  m_Layer: 0
+  m_Name: OctavaFinale
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &980300002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 980300001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &980300003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 980300001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c8f1a6e9b2d4f70a5c8e1d4b7a09328, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OctavaFinale
+  sealChamber: {fileID: 8300000, guid: 9f7d456258df7554b93e2c9a8570a7d7, type: 3}
+  lastBattle: {fileID: 8300000, guid: 7d269136e202a5a478e9c3a29c18661d, type: 3}
+  faceBalrog: {fileID: 21300028, guid: 0e934f7d5f02b674aa3e700e2a389c7d, type: 3}
+  faceQuote: {fileID: 5614067885536722874, guid: 25ffbabfe19e20e4c8f175947b698429, type: 3}
+  faceDefeated: {fileID: 21300046, guid: 0e934f7d5f02b674aa3e700e2a389c7d, type: 3}
+  faceToroko: {fileID: 21300016, guid: 0e934f7d5f02b674aa3e700e2a389c7d, type: 3}
+  fallSprites:
+  - {fileID: -671724950, guid: 6ad41ab8ecffd8b44a92934c328ddb25, type: 3}
+  - {fileID: 2054214335, guid: 6ad41ab8ecffd8b44a92934c328ddb25, type: 3}
+  - {fileID: -820934338, guid: 6ad41ab8ecffd8b44a92934c328ddb25, type: 3}
+  - {fileID: -1737422594, guid: 6ad41ab8ecffd8b44a92934c328ddb25, type: 3}
+  experiencePrefab: {fileID: 510001, guid: 6f1d9c2a8b4e4d7c9a0e5b3f71c8d264, type: 3}
+  heartPrefab: {fileID: 550001, guid: 7eb7bc1d1f5646c9b828d08ff3307fd1, type: 3}
+  creditFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 980300002}
   - {fileID: 880000010}
   - {fileID: 1000000888}
   - {fileID: 810000002}

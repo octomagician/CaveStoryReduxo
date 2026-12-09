@@ -16,8 +16,8 @@ public class BalrogBehaviour : Enemy
     public float shotSpeed = 5f;
     public float shotCooldown = 1.5f;
 
-    const int chargesPerCycle = 3;
-    const float recoverTime = 1;
+    public int chargesBeforeJump = 3;
+    public float recoverTime = 1f;
     const float maxChargeTime = 3;
     const float shakeDuration = 0.45f;
     const int shakePixels = 2;
@@ -37,6 +37,8 @@ public class BalrogBehaviour : Enemy
     bool flying;
     bool barShown;
     bool scriptedExit;
+    bool finale;
+    public bool hitDrops;
     string exitLine;
     string exitReply;
     Sprite defeatedFace;
@@ -45,6 +47,7 @@ public class BalrogBehaviour : Enemy
     ContactHazard hazard;
 
     public event System.Action Escaped;
+    public event System.Action Fell;
 
     protected override void Awake()
     {
@@ -93,6 +96,12 @@ public class BalrogBehaviour : Enemy
         exitReply = reply;
         this.replyFace = replyFace;
         victoryMusic = victory;
+    }
+
+    // En Octava, al quedarse sin vida no se apaga: avisa y el final sigue fuera.
+    public void ArmFinale()
+    {
+        finale = true;
     }
 
     public void BeginFight(AudioClip music)
@@ -164,7 +173,7 @@ public class BalrogBehaviour : Enemy
             ShowBar();
         }
 
-        if (chargesDone < chargesPerCycle)
+        if (chargesDone < chargesBeforeJump)
             StartCharge();
         else
             StartStomp();
@@ -188,6 +197,9 @@ public class BalrogBehaviour : Enemy
         if (waitForFight || leaving)
             return;
 
+        if (hitDrops)
+            RollDrop();
+
         base.OnHit(position, projectile);
     }
 
@@ -195,6 +207,27 @@ public class BalrogBehaviour : Enemy
     {
         if (leaving)
             return;
+
+        if (finale)
+        {
+            leaving = true;
+            charging = false;
+            stomping = false;
+            HideBar();
+            if (bodyCollider != null)
+                bodyCollider.enabled = false;
+            if (hazard != null)
+                hazard.enabled = false;
+            if (rigidBody != null)
+            {
+                rigidBody.linearVelocity = Vector2.zero;
+                rigidBody.simulated = false;
+            }
+            if (animator != null)
+                animator.enabled = false;
+            Fell?.Invoke();
+            return;
+        }
 
         if (!scriptedExit)
         {
@@ -441,6 +474,76 @@ public class BalrogBehaviour : Enemy
             return;
 
         cam.transform.localPosition = new Vector3(0f, 0f, cam.transform.localPosition.z);
+    }
+
+    // Un golpe suelta una sola cosa: vida, misiles o experiencia.
+    void RollDrop()
+    {
+        if (Random.Range(0, 3) != 0)
+            return;
+
+        int kind = Random.Range(0, 3);
+        for (int n = 0; n < 3; n++)
+        {
+            if (TryDrop((kind + n) % 3))
+                return;
+        }
+    }
+
+    bool TryDrop(int kind)
+    {
+        if (kind == 0)
+            return Spawn(smallHeartPrefab) != null;
+
+        if (kind == 1)
+            return SpawnMissile();
+
+        GameObject drop = Spawn(experienceDropPrefab);
+        if (drop == null)
+            return false;
+
+        ExperienceDrop pickup = drop.GetComponent<ExperienceDrop>();
+        if (pickup != null)
+            pickup.SetValue(3);
+        return true;
+    }
+
+    bool SpawnMissile()
+    {
+        if (missileAmmoPrefab == null)
+            return false;
+
+        GunController guns = FindFirstObjectByType<GunController>();
+        if (guns == null)
+            return false;
+
+        int index = guns.IndexOf(MissileAmmoDrop.GunName);
+        if (index < 0 || !guns.IsAvailable(index) || guns.GetAmmo(index) > 0)
+            return false;
+
+        return Spawn(missileAmmoPrefab) != null;
+    }
+
+    GameObject Spawn(GameObject prefab)
+    {
+        if (prefab == null)
+            return null;
+
+        return Instantiate(prefab, transform.position, Quaternion.identity);
+    }
+
+    public void SpillExperience(int count, int value)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            GameObject drop = Spawn(experienceDropPrefab);
+            if (drop == null)
+                continue;
+
+            ExperienceDrop pickup = drop.GetComponent<ExperienceDrop>();
+            if (pickup != null)
+                pickup.SetValue(value);
+        }
     }
 
     bool WallAhead(float direction)
