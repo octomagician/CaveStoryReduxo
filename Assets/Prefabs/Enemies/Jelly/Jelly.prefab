@@ -236,6 +236,9 @@ MonoBehaviour:
   bigHeartPrefab: {fileID: 560001, guid: 2dbbd25ce35a44b0864491d48336e639, type: 3}
   missileAmmoPrefab: {fileID: 580001, guid: 74a436ce1a774b5689f8a69c165e9e2b, type: 3}
   deathSound: {fileID: 8300000, guid: 4318a7cdfd7ea424ab8207f9f5092f41, type: 3}
+  hurtSound: {fileID: 8300000, guid: 1b66c2eaa8b5aa443a929b8617bfda89, type: 3}
+  hurtSoundBig: {fileID: 8300000, guid: d04eb6ab34c5c4541ba4871879b23157, type: 3}
+  big: 0
   hitCaretTag: particle_enemyhit
   sightDistance: 7
   life: 4

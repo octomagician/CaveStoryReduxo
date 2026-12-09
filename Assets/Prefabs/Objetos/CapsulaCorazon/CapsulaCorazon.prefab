@@ -179,3 +179,4 @@ MonoBehaviour:
   - "obtained a Life Capsule."
   - "Max life increased by 3."
   maxLifeBonus: 3
+  pickupSound: {fileID: 8300000, guid: ee8910ab492ee7c4caa2379e4767edf3, type: 3}

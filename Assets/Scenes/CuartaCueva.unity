@@ -31591,18 +31591,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1000101, guid: 2f6c0b84a1e94d73b9a5c3e8d7106fa4, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1000101, guid: 2f6c0b84a1e94d73b9a5c3e8d7106fa4, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1000101, guid: 2f6c0b84a1e94d73b9a5c3e8d7106fa4, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 158918465, guid: 2f6c0b84a1e94d73b9a5c3e8d7106fa4, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -37672,7 +37660,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: b8d4f2c15e304ab9c7d6e5f4a3b20122, type: 3}
+  m_Resource: {fileID: 8300000, guid: 57aa0cb0651b73a4e8dd6b6b8e6cf4dd, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0.6
   m_Pitch: 1

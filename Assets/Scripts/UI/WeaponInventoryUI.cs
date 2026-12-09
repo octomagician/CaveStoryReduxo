@@ -62,54 +62,28 @@ public class WeaponInventoryUI : MonoBehaviour
         guns.OnAmmoChanged -= Refresh;
     }
 
-    // El icono mide lo mismo que una barra, y todo el bloque queda anclado arriba a la izquierda.
+    // El icono mide lo mismo que todo el bloque de vida (Lv, barras y corazón), y la fila va a su derecha.
+    // El HUD ya viene anclado arriba al centro en el prefab, dentro de un canvas con CanvasScaler: crece con
+    // la pantalla igual que el cuadro de diálogo. Aquí no se reancla nada, para que el margen no dependa de
+    // la resolución con la que arranque el juego.
     void FitToHud()
     {
-        if (laidOut || transform.lossyScale.sqrMagnitude < 0.0001f)
+        if (laidOut)
             return;
 
-        RectTransform canvas = (RectTransform)transform;
         RectTransform xp = FindRect("XP_bar");
-        RectTransform hp = FindRect("HP_bar");
-        RectTransform level = FindRect("lvl_count");
-        if (xp == null || level == null || container == null)
+        RectTransform block = hud != null ? hud : xp;
+        if (block == null || container == null)
             return;
 
-        float top = xp.anchoredPosition.y + xp.rect.height * 0.5f;
-        iconSize = Mathf.Max(16f, xp.rect.height);
+        iconSize = Mathf.Max(16f, block.rect.height);
 
         RectTransform weapons = (RectTransform)container;
-        if (weapons.parent != canvas)
-            weapons.SetParent(canvas, false);
+        if (weapons.parent != transform)
+            weapons.SetParent(transform, false);
 
-        weapons.anchorMin = weapons.anchorMax = new Vector2(0.5f, 0.5f);
-        weapons.pivot = new Vector2(0f, 0f);
-        float left = level.anchoredPosition.x - level.rect.width * 0.5f;
-        weapons.anchoredPosition = new Vector2(left, top + 2f);
         weapons.sizeDelta = new Vector2(420f, iconSize);
-
-        PinTopLeft(weapons);
-        PinTopLeft(hud);
-        PinTopLeft(xp);
-        PinTopLeft(hp);
-        PinTopLeft(level);
-        PinTopLeft(FindRect("hp_digit_1"));
-        PinTopLeft(FindRect("hp_digit_2"));
         laidOut = true;
-    }
-
-    // Ancla al borde superior izquierdo sin mover lo que ya se ve.
-    static void PinTopLeft(RectTransform rect)
-    {
-        if (rect == null)
-            return;
-
-        Vector2 size = rect.rect.size;
-        Vector3 worldCenter = rect.TransformPoint(rect.rect.center);
-        rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = size;
-        rect.position = worldCenter;
     }
 
     RectTransform FindRect(string objectName)

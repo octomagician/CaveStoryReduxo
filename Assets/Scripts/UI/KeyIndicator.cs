@@ -29,7 +29,7 @@ public class KeyIndicator : MonoBehaviour
         if (placed || weapons == null || weapons.container == null)
             return;
 
-        // FitToHud deja el contenedor en el canvas y el arma equipada en su esquina.
+        // FitToHud deja el contenedor en el canvas, a la derecha del jugador.
         if (weapons.container.parent != transform)
             return;
 

@@ -5,6 +5,10 @@ public class Sound : MonoBehaviour
     public static Sound instance;
     AudioSource source;
     AudioSource music;
+    AudioClip caveClip;
+    float caveTime;
+    bool jingle;
+    bool jingleHeard;
 
     void Awake()
     {
@@ -29,8 +33,52 @@ public class Sound : MonoBehaviour
         if (clip == null || music == null)
             return;
 
+        jingle = false;
         music.loop = true;
         music.clip = clip;
         music.Play();
+    }
+
+    // Fanfarria en la misma fuente. No hace loop: al acabar vuelve la cueva donde iba.
+    public void PlayJingle(AudioClip clip)
+    {
+        if (clip == null || music == null)
+            return;
+
+        if (!jingle)
+        {
+            caveClip = music.clip;
+            caveTime = music.isPlaying ? music.time : 0f;
+        }
+
+        jingle = true;
+        jingleHeard = false;
+        music.loop = false;
+        music.clip = clip;
+        music.Play();
+    }
+
+    void Update()
+    {
+        if (!jingle || music == null)
+            return;
+
+        if (music.isPlaying)
+        {
+            jingleHeard = true;
+            return;
+        }
+
+        if (!jingleHeard)
+            return;
+
+        jingle = false;
+        if (caveClip == null)
+            return;
+
+        music.loop = true;
+        music.clip = caveClip;
+        music.Play();
+        music.time = Mathf.Min(caveTime, caveClip.length);
     }
 }
