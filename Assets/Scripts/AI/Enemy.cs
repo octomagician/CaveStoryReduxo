@@ -2,12 +2,15 @@
 
 public class Enemy : Entity, IHittable
 {
-    private int experience = 1;
+    private int experience = 3;
     public GameObject experienceDropPrefab;
     public GameObject smallHeartPrefab; // CorazonVida, cura 1
     public GameObject bigHeartPrefab; // Corazones, cura 3
     public GameObject missileAmmoPrefab; // BalasMisil, suma 3 al Missile Launcher
     public AudioClip deathSound;
+    public AudioClip hurtSound;
+    public AudioClip hurtSoundBig;
+    public bool big;
     public string hitCaretTag = "particle_enemyhit";
     public float sightDistance = 5f;
 
@@ -56,6 +59,8 @@ public class Enemy : Entity, IHittable
 
         DamagePopup.Show(position, projectile.damage);
         ShowHitCaret();
+        if (Sound.instance != null)
+            Sound.instance.Play(big ? hurtSoundBig : hurtSound);
         SubtractHealth(projectile.damage); // cada proyectil tiene cierto daño
     }
 
@@ -107,7 +112,7 @@ public class Enemy : Entity, IHittable
             Instantiate(bigHeartPrefab, transform.position, Quaternion.identity);
     }
 
-    // 1 de cada 10, y solo si ya tiene el Missile Launcher y está en 0. El nivel del arma no cambia el premio.
+    // 1 de cada 4, y solo si ya tiene el Missile Launcher y está en 0. El nivel del arma no cambia el premio.
     void DropMissileAmmo()
     {
         if (missileAmmoPrefab == null)
@@ -121,7 +126,7 @@ public class Enemy : Entity, IHittable
         if (index < 0 || !guns.IsAvailable(index) || guns.GetAmmo(index) > 0)
             return;
 
-        if (Random.Range(0, 10) != 0)
+        if (Random.Range(0, 4) != 0)
             return;
 
         Instantiate(missileAmmoPrefab, transform.position, Quaternion.identity);

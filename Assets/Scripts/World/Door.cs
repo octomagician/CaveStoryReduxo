@@ -50,7 +50,7 @@ public class Door : MonoBehaviour
 
     void Update()
     {
-        if (traveling || overlaps == 0 || DialogueBox.IsOpen || Player.IsDead)
+        if (traveling || overlaps == 0 || DialogueBox.IsOpen || Player.IsDead || Player.Held)
             return;
 
         if (!PressedDown())
@@ -67,6 +67,7 @@ public class Door : MonoBehaviour
 
         traveling = true;
         PendingSpawn = spawnName;
+        GunController.KeepAcrossScenes();
 
         try
         {

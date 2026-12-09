@@ -1,4 +1,4 @@
-﻿using System.Collections;
+﻿                                    using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -31,12 +31,45 @@ public class GunController : MonoBehaviour {
     Player player;
     SpriteRenderer gunRenderer;
     Transform gunTransform;
+    static GunController carried;
+    bool discard;
+
+    // El Holster que sigue vivo. El de la escena que se descarta al llegar no cuenta.
+    public static GunController Current => carried != null && !carried.discard ? carried : null;
+
+    void Awake()
+    {
+        if (carried != null && carried != this)
+        {
+            // La cueva trae otro Holster. Se queda el que ya viaja con la partida.
+            // Si el de la escena trae más armas, ese pasa a ser el que viaja.
+            if (gunsOwned != null && carried.gunsOwned != null && gunsOwned.Count > carried.gunsOwned.Count)
+            {
+                SaveSlots.RememberGuns(carried);
+                GunController previous = carried;
+                carried = this;
+                previous.discard = true;
+                Destroy(previous.gameObject);
+                return;
+            }
+
+            discard = true;
+            Destroy(gameObject);
+            return;
+        }
+
+        carried = this;
+    }
 
     private void Start()
     {
+        if (discard)
+            return;
+
         player = Player.instance;
         gunRenderer = GetComponentInChildren<SpriteRenderer>();
-        gunTransform = gunRenderer.transform;
+        if (gunRenderer != null)
+            gunTransform = gunRenderer.transform;
         if (!SaveSlots.Watch(this))
             InitGun();
     }
@@ -53,7 +86,49 @@ public class GunController : MonoBehaviour {
 
     void OnDestroy()
     {
+        if (discard)
+            return;
+
+        if (carried == this)
+            carried = null;
         SaveSlots.RememberGuns(this);
+    }
+
+    // Antes de cargar otra cueva, el Holster sale del jugador para no destruirse con él.
+    public static void KeepAcrossScenes()
+    {
+        if (carried == null)
+            carried = FindAnyObjectByType<GunController>();
+        if (carried == null || carried.discard)
+            return;
+
+        SaveSlots.RememberGuns(carried);
+        carried.transform.SetParent(null);
+        DontDestroyOnLoad(carried.gameObject);
+    }
+
+    // El jugador de la cueva nueva lo vuelve a adoptar.
+    public static void AttachTo(Transform body)
+    {
+        if (carried == null || body == null || carried.discard)
+            return;
+
+        carried.transform.SetParent(body, false);
+        carried.transform.localPosition = Vector3.zero;
+        carried.transform.localRotation = Quaternion.identity;
+        carried.player = body.GetComponent<Player>();
+    }
+
+    // Al morir y recargar, el Holster de esa vida no se queda encima del guardado.
+    public static void Release()
+    {
+        if (carried == null)
+            return;
+
+        GunController held = carried;
+        carried = null;
+        held.discard = true;
+        Destroy(held.gameObject);
     }
 
     void OnWeaponUnlocked()
@@ -68,7 +143,7 @@ public class GunController : MonoBehaviour {
     {
         SaveSlots.Unwatch(this);
 
-        if (DialogueBox.IsOpen || Player.IsDead)
+        if (DialogueBox.IsOpen || Player.IsDead || Player.Held)
             return;
 
         SwitchingWeapons();
@@ -84,7 +159,8 @@ public class GunController : MonoBehaviour {
 
         EnsureEquipped();
         equippedGun = gunsOwned[equippedGunID];
-        gunRenderer.sprite = equippedGun.sprite;
+        if (gunRenderer != null)
+            gunRenderer.sprite = equippedGun.sprite;
         OnGunChanged?.Invoke();
     }
 
@@ -178,7 +254,8 @@ public class GunController : MonoBehaviour {
 
         x = handleOffset.x;
         gunRenderer.flipX = false;
-        gunTransform.localPosition = new Vector3(x, y, 0) * 0.0625f;
+        if (gunTransform != null)
+            gunTransform.localPosition = new Vector3(x, y, 0) * 0.0625f;
 
         transform.eulerAngles = new Vector3(0, 0, rot);
 
@@ -415,6 +492,21 @@ public class GunController : MonoBehaviour {
     public int GetMaxAmmo(int gunIndex)
     {
         return gunsOwned[gunIndex].baseMaxAmmo;
+    }
+
+    // La computadora del corazón deja el lanzacohetes en el máximo.
+    public void RefillAmmo(int gunIndex)
+    {
+        EnsureProgress();
+        if (gunIndex < 0 || gunIndex >= ammo.Count)
+            return;
+
+        int max = GetMaxAmmo(gunIndex);
+        if (Mathf.FloorToInt(ammo[gunIndex]) >= max)
+            return;
+
+        ammo[gunIndex] = max;
+        OnAmmoChanged?.Invoke();
     }
 
     public void AddAmmo(int gunIndex, float amount)

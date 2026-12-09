@@ -330,7 +330,7 @@ MonoBehaviour:
   - you died
   titleScene: Titulo
   startScene: PrimeraCueva
-  maxJumpHeight: 3
+  maxJumpHeight: 4
   minJumpHeight: 1.5
   timeToJumpApex: 0.4
   accelerationTimeGrounded: 0.1

@@ -17,6 +17,7 @@ public class TreasureChest : MonoBehaviour
     [Tooltip("Cuadro abierto. Se queda puesto cuando el cofre ya se vació.")]
     public Sprite openSprite;
     public AudioClip openSound;
+    public AudioClip itemSound;
 
     SpriteRenderer spriteRenderer;
     Animator animator;
@@ -73,8 +74,11 @@ public class TreasureChest : MonoBehaviour
         if (index != 1)
             return;
 
-        DialogueBox.FindBox().ShowItem(itemSprite);
+        DialogueBox box = DialogueBox.FindBox();
+        box.ShowItem(itemSprite);
         StayOpen();
+        if (grantGun != null && Sound.instance != null && Sound.instance.PlayJingle(itemSound))
+            box.HoldForJingle();
     }
 
     void StayOpen()

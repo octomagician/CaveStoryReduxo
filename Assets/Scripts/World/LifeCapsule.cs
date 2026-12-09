@@ -13,6 +13,7 @@ public class LifeCapsule : MonoBehaviour
     };
 
     public int maxLifeBonus = 3;
+    public AudioClip pickupSound;
 
     int overlaps;
     bool used;
@@ -42,6 +43,8 @@ public class LifeCapsule : MonoBehaviour
             return;
 
         used = true;
+        if (Sound.instance != null && Sound.instance.PlayJingle(pickupSound))
+            box.HoldForJingle();
     }
 
     void Collect()
