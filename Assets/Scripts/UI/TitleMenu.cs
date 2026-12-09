@@ -33,10 +33,10 @@ public class TitleMenu : MonoBehaviour
 
     static readonly Color EnabledColor = Color.white;
     static readonly Color DisabledColor = new Color(0.45f, 0.45f, 0.45f);
-    const float FileLeft = -220f;
-    const float FileTop = 100f;
-    const float FileStep = 64f;
-    const float BackY = -100f;
+    const float FileLeft = -108f;
+    const float FileTop = 36f;
+    const float FileStep = 28f;
+    const float BackY = -52f;
 
     readonly List<Row> rows = new List<Row>();
     Page page;
@@ -135,7 +135,7 @@ public class TitleMenu : MonoBehaviour
         PlaceHand();
     }
 
-    // La hora y la vida en la primera línea; las armas en la segunda. El cuerpo de 32 no cabe.
+    // La hora y la vida en la primera línea; las armas en la segunda.
     static string FileText(int index, SaveSlots.SlotInfo info)
     {
         string title = "file " + (index + 1);
@@ -159,8 +159,8 @@ public class TitleMenu : MonoBehaviour
 
         RectTransform rect = label.rectTransform;
         rect.anchoredPosition = new Vector2(FileLeft, FileTop - row * FileStep);
-        rect.sizeDelta = new Vector2(700f, 56f);
-        label.fontSize = 20f;
+        rect.sizeDelta = new Vector2(230f, 24f);
+        label.fontSize = 8f;
         label.textWrappingMode = TextWrappingModes.Normal;
     }
 

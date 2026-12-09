@@ -19,8 +19,8 @@ Entity : MonoBehaviour          salud
     │   ├── EggCritterBehaviour  flies no. Más vida, más vista y un salto más alto. Espera 1.5 s entre salto y salto
     │   ├── BeetleBehaviour      flies sí. Si ve al jugador, animación Alert
     │   ├── BasuBehaviour        flies sí. Se queda a attackDistance y dispara BasuShot
-    │   ├── JellyBehaviour       Idle 3 veces, flipX, otras 3. Solo si VisitedSeptima
-    │   ├── KuraraBehaviour      Idle al perseguir. attack mientras no ve al jugador. Solo si VisitedSeptima
+    │   ├── JellyBehaviour       Idle 3 veces, flipX, otras 3. En QuintaCueva aparece siempre
+    │   ├── KuraraBehaviour      Idle al perseguir. attack mientras no ve al jugador. En QuintaCueva aparece siempre
     │   └── PowerCritterBehaviour idle hasta ver al jugador. jump, luego fly 3 s hacia él, cae, espera 3 s y repite. Vida 16
         └── AquaCritterBehaviour el mismo ciclo. Vida 6, salto 4, avance 2.2
     └── WalkerBehaviour        velocidad y vuelta al topar con un muro. No voltea el sprite
