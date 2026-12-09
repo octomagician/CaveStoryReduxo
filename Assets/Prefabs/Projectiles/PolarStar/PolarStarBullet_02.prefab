@@ -57,7 +57,7 @@ MonoBehaviour:
   range: 6
   hitSound: {fileID: 8300000, guid: 76bdd4b3f2ff341b0a17d8e8e18e71f7, type: 3}
   hitVolume: 0.08
-  hitRadius: 0.3
+  hitRadius: 0.2
   hittableMask:
     serializedVersion: 2
     m_Bits: 3072

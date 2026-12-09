@@ -11,6 +11,9 @@ public class TreasureChest : MonoBehaviour
     [Tooltip("Dibujo del objeto. Cámbialo en el cofre de la escena.")]
     public Sprite itemSprite;
 
+    [Tooltip("Arma que entrega este cofre. Vacío si el cofre no da un arma.")]
+    public Gun grantGun;
+
     [Tooltip("Cuadro abierto. Se queda puesto cuando el cofre ya se vació.")]
     public Sprite openSprite;
     public AudioClip openSound;
@@ -61,6 +64,8 @@ public class TreasureChest : MonoBehaviour
             Sound.instance.Play(openSound);
         used = true;
         SaveSlots.MarkTaken(SaveSlots.WorldId(this));
+        if (grantGun != null)
+            SaveSlots.UnlockWeapon(grantGun.name);
     }
 
     void OnLine(int index)

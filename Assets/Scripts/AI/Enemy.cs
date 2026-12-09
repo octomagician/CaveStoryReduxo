@@ -6,6 +6,7 @@ public class Enemy : Entity, IHittable
     public GameObject experienceDropPrefab;
     public GameObject smallHeartPrefab; // CorazonVida, cura 1
     public GameObject bigHeartPrefab; // Corazones, cura 3
+    public GameObject missileAmmoPrefab; // BalasMisil, suma 3 al Missile Launcher
     public AudioClip deathSound;
     public string hitCaretTag = "particle_enemyhit";
     public float sightDistance = 5f;
@@ -79,6 +80,7 @@ public class Enemy : Entity, IHittable
         base.Die();
         DropExperience();
         DropHeart();
+        DropMissileAmmo();
         FinishDeath();
     }
 
@@ -103,6 +105,26 @@ public class Enemy : Entity, IHittable
         int missing = player.maxHealth - player.Health;
         if (missing > 1 && Random.Range(0, 5) == 0)
             Instantiate(bigHeartPrefab, transform.position, Quaternion.identity);
+    }
+
+    // 1 de cada 10, y solo si ya tiene el Missile Launcher y está en 0. El nivel del arma no cambia el premio.
+    void DropMissileAmmo()
+    {
+        if (missileAmmoPrefab == null)
+            return;
+
+        GunController guns = FindFirstObjectByType<GunController>();
+        if (guns == null)
+            return;
+
+        int index = guns.IndexOf(MissileAmmoDrop.GunName);
+        if (index < 0 || !guns.IsAvailable(index) || guns.GetAmmo(index) > 0)
+            return;
+
+        if (Random.Range(0, 10) != 0)
+            return;
+
+        Instantiate(missileAmmoPrefab, transform.position, Quaternion.identity);
     }
 
     void DropExperience()
